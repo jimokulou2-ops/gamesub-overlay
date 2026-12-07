@@ -1,0 +1,12 @@
+{
+  "repository": "https://github.com/liusihang/Veyra-LocalizationPlus.git",
+  "commit": "feab65c4dd46d5e2e627f53afda60c850f6b4051",
+  "commit_date": "2026-12-07T23:33:22+08:00",
+  "subject": "Add customizable GameSub HUD layouts and police positions",
+  "mapping": {
+    "scripts/gamesub": "gamesub",
+    "qml/Veyra/overlay": "hud",
+    "LICENSE": "LICENSE"
+  },
+  "files": 209
+}

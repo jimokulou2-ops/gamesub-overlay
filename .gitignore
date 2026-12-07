@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+build/
+dist/
+/native-bin/
+/data/
+/bench/results/
+*.wav
+*.sqlite

@@ -1,0 +1,36 @@
+[project]
+name = "gamesub-overlay"
+version = "0.1.0"
+description = "Standalone GTA VI audio-fingerprint subtitle overlay built on the GameSub / LocalizationPlus backend"
+readme = "README.md"
+license = "GPL-3.0-only"
+requires-python = "==3.12.*"
+dependencies = [
+    # Versions pinned to match upstream stage_runtime.py WHEELS
+    "numpy==2.5.5",
+    "scipy==1.18.1",
+    "soundfile==0.14.0",
+    "sounddevice==0.5.6",
+    "pyaudiowpatch==0.2.12.9; sys_platform == 'win32'",
+    "srt==3.5.3",
+    "webvtt-py==0.8.0",
+    "psutil==7.2.2",
+    "numba==0.68.1",
+    "llvmlite==0.50.0",
+    "zstandard==0.25.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["upstream/gamesub/tests"]
+pythonpath = ["upstream/gamesub/python", "upstream/gamesub", "upstream/gamesub/tests"]
+# These upstream tests import packaging scripts from the private GTA6Sub root project
+# or from Veyra's release tooling, which are not vendored here.
+addopts = "-p no:cacheprovider --ignore=upstream/gamesub/tests/test_multi_resources.py --ignore=upstream/gamesub/tests/test_npc_modes.py --ignore=upstream/gamesub/tests/test_npc_startup.py --ignore=upstream/gamesub/tests/test_prepare_resources.py --ignore=upstream/gamesub/tests/test_stage_runtime.py --ignore=upstream/gamesub/tests/test_flat_resources.py"
