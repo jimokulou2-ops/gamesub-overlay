@@ -13,5 +13,11 @@ The first start guides you through downloading and preparing the LocalizationPlu
 
 ## 更新内容 / Changes
 
-- Bilingual radio/pedestrian subtitles now stay at the bottom of the screen instead of jumping up above the game's own subtitles.
-  双语模式下电台/路人字幕保持在屏幕底部，不再跳到官方字幕上方。
+- Caption colour: white (default), black, pink, blue, yellow or any custom colour. Five size presets (extra small to extra large). Changes apply immediately, no restart. Song lyrics and police radio cards follow the same colour and size.
+  字幕颜色：白色（默认）、黑色、粉色、蓝色、黄色或自定义颜色；字号五档（特小到特大）。修改立即生效，无需重启；歌词和警方电台卡片也跟随颜色和字号。
+- Status checklist at the top of the tray menu (recognition / game window / sound / subtitles), so you can see what is wrong at a glance.
+  托盘菜单顶部新增状态清单（识别 / 窗口 / 声音 / 字幕），哪一项有问题一眼可见。
+- When "default device" is selected, the overlay now follows Windows when you switch the default playback device.
+  选择“默认设备”时，切换 Windows 默认播放设备后会自动跟着切换。
+- Errors are written to `%APPDATA%\GameSubOverlay\overlay.log`.
+  错误会写入日志文件 `%APPDATA%\GameSubOverlay\overlay.log`。
