@@ -6,8 +6,29 @@
 识别后端、原生检索库和 HUD 来自 [Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)
 （GameSub / LocalizationPlus），本项目只负责把它从 Veyra 中独立出来。详见 [NOTICE.md](NOTICE.md)。
 
-> **状态：早期开发中，尚不能直接使用。** 目前完成了性能基线测试和开发环境，叠加窗口正在做。
+> **状态：最小可用版本（v0.1），等待实机测试。** 需要从源码运行，还没有安装包。
 > 进度见 [docs/ROADMAP.md](docs/ROADMAP.md)，性能数据见 [docs/BENCHMARK.md](docs/BENCHMARK.md)。
+
+## 使用
+
+1. 按下面“开发环境”装好依赖、编译原生库、准备好数据库。
+2. 游戏设为**无边框窗口**（独占全屏时叠加窗口会被盖住）。
+3. 双击 `GameSubOverlay.cmd`。首次运行会让你选择数据库目录（包含 `resources.json` 的 `GameSub` 文件夹）。
+4. 程序在系统托盘（右下角“字”图标），右键菜单可以：
+   - **识别库**：电台/播客、歌曲歌词默认开启；路人 NPC 和警用频道较耗 CPU，按需打开（切换后识别会重启几秒）
+   - **同时录音**：把识别用的声音另存为 WAV（默认在“音乐\GameSubOverlay”），方便回放复现问题
+   - **字幕显示**：语言（中文优先/双语/仅原文）、字号、对白/歌词/警频位置、自定义布局文件
+   - **字幕时差**：字幕早了或晚了时微调
+   - **叠加位置**：整个显示器，或跟随某个程序的窗口（如游戏窗口）
+   - **音频来源**：游戏声音从哪个输出设备出来就选哪个
+
+命令行选项：
+
+```powershell
+uv run gamesub-overlay --demo                 # 只显示示例字幕，检查位置和样式
+uv run gamesub-overlay --replay D:/a.wav      # 用录音代替扬声器声音做识别
+uv run gamesub-overlay --list-devices         # 列出可抓取的输出设备
+```
 
 ## 目录结构
 
@@ -18,7 +39,8 @@ upstream/          上游代码原样拷贝（勿手改，用 scripts/sync_upstr
   gamesub/tests/   上游测试
   hud/             Qt Quick HUD（入口 Hud.qml）、字体、离线布局编辑器
   UPSTREAM.json    当前同步的上游提交
-src/               本项目自己的代码（叠加窗口、采集、语言包）
+src/gamesub_overlay/  本项目自己的代码：采集、后端进程管理、hudState、叠加窗口、托盘
+tests/             本项目的测试（端到端识别、HUD 离屏渲染）
 scripts/           同步上游、编译原生库
 bench/             性能测试：回环录音、合成测试音频、离线回放测速
 docs/              路线图与性能报告
@@ -31,7 +53,7 @@ docs/              路线图与性能报告
 ```powershell
 uv sync                                   # 创建 Python 3.12 环境并安装依赖
 pwsh scripts/build_native.ps1             # 编译 gamesub_compat.dll 与 gs_stream_native.dll 到 native-bin/
-uv run pytest -q                          # 运行上游测试
+uv run pytest -q                          # 运行上游测试和本项目测试
 ```
 
 ### 数据库

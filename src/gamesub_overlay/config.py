@@ -1,0 +1,100 @@
+"""User settings, stored as JSON in %APPDATA%\\GameSubOverlay\\settings.json."""
+
+from dataclasses import asdict, dataclass, field, fields
+import json
+import os
+from pathlib import Path
+
+LIBRARIES = ('radio', 'music', 'npc', 'police')
+# Resource ids in the upstream manifest that belong to each user-facing library.
+LIBRARY_RESOURCES = {
+    'radio': ('radio',),
+    'music': ('music',),
+    'npc': ('npc',),
+    'police': ('police_unified', 'police', 'police_dispatch', 'police_officers', 'police_radio_supplement'),
+}
+
+
+def settings_dir() -> Path:
+    base = os.environ.get('APPDATA') or str(Path.home())
+    return Path(base) / 'GameSubOverlay'
+
+
+@dataclass
+class Settings:
+    # GameSub resource folder containing resources.json (prepared database)
+    data_dir: str = ''
+    language: str = 'zh-Hans'
+    # Recognition libraries. Defaults keep CPU low: radio + music only (see docs/BENCHMARK.md).
+    libraries: dict = field(default_factory=lambda: dict(radio=True, music=True, npc=False, police=False))
+    police_fast_scan: bool = False
+    npc_mode: int = 1            # 1 = completion, 0 = precision (same as Veyra)
+    offset_ms: int = 0           # positive shows captions earlier
+    # Audio input: None = default output device loopback; otherwise PyAudioWPatch device index
+    device: int | None = None
+    record_dir: str = ''         # where "record while testing" writes WAV files
+    # Overlay placement
+    target_process: str = ''     # follow this process's main window (e.g. victory.exe); empty = monitor
+    monitor: int = 0             # monitor index used when no target window is followed
+    # HUD appearance (same meanings and value ranges as Veyra's GameSub preferences)
+    display_mode: int = 0        # 0 Chinese first, 1 original only, 2 bilingual
+    size: int = 1                # 0 small, 1 medium, 2 large
+    position: str = 'belowOfficial'  # belowOfficial | top | aboveOfficial
+    music_position: str = 'right'    # right | left | top | bottom
+    music_size: int = 1
+    police_display_mode: int = 1     # 0 hides the police status card
+    police_position: str = 'topLeft'
+    police_radio_position: str = 'topLeft'  # topLeft | bottomRight | aboveMinimap | belowWanted
+    police_status_position: str = 'topLeft'
+    reduced_motion: bool = False
+    custom_layout: str = ''      # path to a hud-layout.json exported by the layout editor
+
+    @classmethod
+    def load(cls, path: Path | None = None) -> 'Settings':
+        path = path or settings_dir() / 'settings.json'
+        try:
+            raw = json.loads(path.read_text('utf-8'))
+        except (OSError, ValueError):
+            return cls()
+        known = {f.name for f in fields(cls)}
+        value = cls(**{k: v for k, v in raw.items() if k in known})
+        value.libraries = {**cls().libraries, **{k: bool(v) for k, v in dict(value.libraries).items() if k in LIBRARIES}}
+        return value
+
+    def save(self, path: Path | None = None) -> None:
+        path = path or settings_dir() / 'settings.json'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix('.tmp')
+        tmp.write_text(json.dumps(asdict(self), ensure_ascii=False, indent=2) + '\n', 'utf-8')
+        os.replace(tmp, path)
+
+    def manifest(self) -> Path:
+        return Path(self.data_dir) / 'resources.json'
+
+
+def write_enabled_manifest(settings: Settings) -> Path:
+    """Write a copy of the upstream manifest with only the chosen libraries enabled.
+
+    It sits next to the original so relative paths keep working; the backend
+    hot-reloads it when it changes, so toggling a library needs no restart.
+    """
+    source = settings.manifest()
+    doc = json.loads(source.read_text('utf-8'))
+    enabled_ids = {rid for lib, on in settings.libraries.items() if on for rid in LIBRARY_RESOURCES[lib]}
+    for row in doc.get('resources', []):
+        row['enabled'] = row.get('id') in enabled_ids and row.get('enabled', True)
+    target = source.with_name('.overlay-resources.json')
+    text = json.dumps(doc, ensure_ascii=False, indent=2) + '\n'
+    try:
+        if target.read_text('utf-8') == text:
+            return target
+    except OSError:
+        pass
+    tmp = target.with_suffix('.tmp')
+    tmp.write_text(text, 'utf-8')
+    os.replace(tmp, target)
+    return target
+
+
+def any_library_enabled(settings: Settings) -> bool:
+    return any(settings.libraries.get(k) for k in LIBRARIES)
