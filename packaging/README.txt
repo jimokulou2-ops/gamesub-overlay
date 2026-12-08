@@ -7,7 +7,7 @@ GameSub Overlay {version}
 1. 把整个压缩包解压到一个文件夹（路径不要太深，不要放在 Program Files 里）。
 2. 双击 GameSubOverlay.exe。程序在屏幕右下角的托盘里（“Aa”图标），没有命令行窗口。
 3. 第一次运行会提示准备数据库：
-   - 点“打开下载页”，找标题为 LocalizationPlus database 的最新一版，下载四个数据库 ZIP
+   - 点“打开下载页”，找标题为 LocalizationPlus database …（mirror）的最新一版，下载四个数据库 ZIP
      （电台、歌曲、路人、警情，约 2.2 GB）；
    - 把四个 ZIP 全部解压到同一个文件夹，例如 D:\GameSub；
    - 回到提示框点“选择文件夹…”，选这个文件夹。
@@ -28,7 +28,7 @@ How to use
 2. Double-click GameSubOverlay.exe. It lives in the notification area (the "Aa" icon), with no console window.
 3. On the first start it asks for the database:
    - click "Open the download page" and download the four LocalizationPlus database ZIP files
-     (Radio, Music, NPC, Police, about 2.2 GB) from the newest release titled "LocalizationPlus database";
+     (Radio, Music, NPC, Police, about 2.2 GB) from the newest release titled "LocalizationPlus database … (mirror)";
    - extract all four into one folder, e.g. D:\GameSub;
    - click "Choose folder…" and pick that folder.
    It is prepared once automatically (about 7 GB, a few minutes, keep 12 GB free), then recognition starts.

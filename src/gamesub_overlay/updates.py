@@ -7,8 +7,9 @@ import urllib.request
 from . import __version__
 
 REPOSITORY = 'jimokulou2-ops/gamesub-overlay'
-RELEASES_PAGE = f'https://github.com/{REPOSITORY}/releases/latest'
-API = f'https://api.github.com/repos/{REPOSITORY}/releases/latest'
+RELEASES_PAGE = f'https://github.com/{REPOSITORY}/releases'
+API = f'https://api.github.com/repos/{REPOSITORY}/releases?per_page=30'
+APP_TAG = re.compile(r'^v\d+(\.\d+)*$')
 CHECK_EVERY_S = 20 * 3600
 
 
@@ -19,18 +20,26 @@ def version_tuple(text: str) -> tuple[int, ...]:
 
 
 def latest_release(timeout: float = 10) -> tuple[str, str] | None:
-    """(version, page URL) of the latest published release, or None if unknown/offline."""
+    """(version, page URL) of the newest published app release, or None if unknown/offline.
+
+    The repository's releases also hold database copies (tags localizationplus-db-*), so the
+    list is filtered to v<version> tags instead of trusting GitHub's "latest" flag.
+    """
     request = urllib.request.Request(API, headers={'Accept': 'application/vnd.github+json',
                                                    'User-Agent': f'GameSubOverlay/{__version__}'})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            doc = json.load(response)
+            releases = json.load(response)
     except (OSError, ValueError):
         return None
-    if doc.get('draft') or doc.get('prerelease'):
-        return None
-    tag = str(doc.get('tag_name') or '')
-    return (tag.lstrip('v'), str(doc.get('html_url') or RELEASES_PAGE)) if version_tuple(tag) else None
+    best = None
+    for doc in releases if isinstance(releases, list) else ():
+        tag = str(doc.get('tag_name') or '')
+        if doc.get('draft') or doc.get('prerelease') or not APP_TAG.match(tag):
+            continue
+        if best is None or version_tuple(tag) > version_tuple(best[0]):
+            best = (tag.lstrip('v'), str(doc.get('html_url') or RELEASES_PAGE))
+    return best
 
 
 def newer_release(timeout: float = 10) -> tuple[str, str] | None:

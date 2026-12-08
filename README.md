@@ -84,12 +84,13 @@ for example `D:\GameSubOverlay`. Avoid `Program Files`.
 
 ### 2. Download the subtitle database
 
-The database is published by the LocalizationPlus author and downloaded separately:
+The database is made by the LocalizationPlus author. We keep a checked copy of every version in this repository's
+releases, so the download keeps working even if the original page moves:
 
-👉 **[LocalizationPlus database downloads](https://github.com/liusihang/Veyra-LocalizationPlus/releases?q=database)**
+👉 **[Database downloads](https://github.com/jimokulou2-ops/gamesub-overlay/releases?q=mirror)** (original: [LocalizationPlus releases](https://github.com/liusihang/Veyra-LocalizationPlus/releases?q=database))
 
-Pick the newest release titled **LocalizationPlus database** (the same page also lists Veyra player releases, which you
-don't need) and download the four `LocalizationPlus-Database-*.zip` files under *Assets*
+Pick the newest release titled **LocalizationPlus database … (mirror)** and download the four
+`LocalizationPlus-Database-*.zip` files under *Assets*
 (Radio, Music, NPC, Police; about 2.2 GB together). **Extract all four into the same folder**, for example `D:\GameSub`.
 
 ### 3. First start
@@ -196,8 +197,8 @@ This project is released under **[GPL-3.0](LICENSE)** and would not exist withou
 | [PyAudioWPatch](https://github.com/s0d3s/PyAudioWPatch), [python-soundfile](https://github.com/bastibe/python-soundfile), [python-sounddevice](https://github.com/spatialaudio/python-sounddevice), [zstandard](https://github.com/indygreg/python-zstandard), [psutil](https://github.com/giampaolo/psutil) | Audio capture, file I/O, system tools | MIT, BSD |
 
 The code in `upstream/` is an unmodified copy of the upstream project, copyright its authors; see `upstream/UPSTREAM.json`.
-The subtitle database is published by the LocalizationPlus author; this repository neither contains nor
-redistributes it. Details in [NOTICE.md](NOTICE.md). Third-party licenses shipped with the portable build are in
+The subtitle database is made by the LocalizationPlus author; it is not in the source tree, but an unmodified copy of
+each version (with its SHA-256) is attached to this repository's releases. Details in [NOTICE.md](NOTICE.md). Third-party licenses shipped with the portable build are in
 `runtime\LICENSE.txt` and `runtime\Lib\site-packages\*.dist-info`.
 
 > Not affiliated with Rockstar Games, Take-Two Interactive or the Veyra project. GTA and related names are trademarks of their respective owners.
@@ -210,7 +211,7 @@ redistributes it. Details in [NOTICE.md](NOTICE.md). Third-party licenses shippe
 不修改游戏、不注入进程、不读取内存。
 
 - **安装**：从 [Releases](https://github.com/jimokulou2-ops/gamesub-overlay/releases) 下载 ZIP 解压，双击 `GameSubOverlay.exe`；
-  首次运行按向导下载 [LocalizationPlus 数据库](https://github.com/liusihang/Veyra-LocalizationPlus/releases?q=database)
+  首次运行按向导下载 [字幕数据库](https://github.com/jimokulou2-ops/gamesub-overlay/releases?q=mirror)（本仓库保存的副本，原始发布页在 [LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus/releases?q=database)）
   （四个 ZIP，约 2.2 GB，解压到同一个文件夹），程序会自动完成准备。
 - **语言**：界面支持简体中文、繁體中文、English、Español，默认跟随 Windows；字幕语言单独选择，警情卡标签跟随字幕语言。
 - **性能**：默认（电台 + 歌曲）约占半个 CPU 核心，四库全开约 2.7 核，不占用显卡。

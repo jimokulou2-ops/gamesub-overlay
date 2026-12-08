@@ -14,7 +14,9 @@ from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, Signal
 
 from . import paths
 
-DOWNLOAD_PAGE = 'https://github.com/liusihang/Veyra-LocalizationPlus/releases?q=database'  # database releases only
+# Our copy of the database releases (.github/workflows/mirror-database.yml); the original is UPSTREAM_PAGE.
+DOWNLOAD_PAGE = 'https://github.com/jimokulou2-ops/gamesub-overlay/releases?q=mirror'
+UPSTREAM_PAGE = 'https://github.com/liusihang/Veyra-LocalizationPlus/releases?q=database'
 REQUEST = 'prepare-needed.txt'
 READY = 'prepare-ready.txt'
 MANIFEST = 'resources.json'
