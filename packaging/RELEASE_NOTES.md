@@ -13,17 +13,5 @@ The first start guides you through downloading and preparing the LocalizationPlu
 
 ## 更新内容 / Changes
 
-First public release / 首个公开版本.
-
-- Real-time subtitles for GTA VI radio and podcasts, songs (synced lyrics), pedestrians and police radio,
-  recognised from the game's audio by fingerprint; original English, translation, or both.
-  电台/播客、歌曲（同步歌词）、路人和警方电台的实时字幕，可显示英文原文、译文或双语。
-- Portable build: no Python install, no console window, single instance, update notice (never auto-downloads).
-  便携版：免安装、无命令行窗口、单实例、新版本提示（不会自动下载）。
-- First-run wizard: links the database download, prepares it in the background and starts recognising.
-  首次运行向导：引导下载数据库，后台自动准备后开始识别。
-- Interface in English, 简体中文, 繁體中文, Español; the police card and caption labels follow the subtitle language.
-  界面支持四种语言，警情卡标签跟随字幕语言。
-- Community subtitle translations (`translations/`, `gamesub-subpack`); Traditional Chinese for pedestrians and police
-  converted from Simplified with OpenCC.
-  社区字幕翻译工具；路人和警频的繁体字幕由简体自动转换。
+- Bilingual radio/pedestrian subtitles now stay at the bottom of the screen instead of jumping up above the game's own subtitles.
+  双语模式下电台/路人字幕保持在屏幕底部，不再跳到官方字幕上方。
