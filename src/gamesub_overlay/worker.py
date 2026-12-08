@@ -78,7 +78,9 @@ class Worker:
         if paths.STREAM_DLL.is_file():
             env['GAMESUB_STREAM_NATIVE_DLL'] = str(paths.STREAM_DLL)
         env['GAMESUB_POLICE_FAST_SCAN'] = '1' if settings.police_fast_scan else '0'
-        cmd = [sys.executable, '-X', 'utf8', '-u', '-m', 'gamesub', '--resources', str(manifest),
+        python, extra_env = paths.background_python()
+        env.update(extra_env)
+        cmd = [python, '-X', 'utf8', '-u', '-m', 'gamesub', '--resources', str(manifest),
                '--language', settings.language, 'veyra-worker']
         flags = CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS if sys.platform == 'win32' else 0
         self.proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
