@@ -231,7 +231,10 @@ class HudState:
             musicPosition=s.music_position,
             displayMode=s.display_mode,
             size=s.size,
-            position=s.position,
+            # Upstream moves *bilingual* dialogue from "belowOfficial" up above the game's own subtitle
+            # area. Our "Bottom" means the bottom in every mode: any other name gives the same lower
+            # band without that move (GameSubCaption/PoliceChannelOverlay only test "top"/"aboveOfficial").
+            position='bottom' if s.position == 'belowOfficial' else s.position,
             reducedMotion=s.reduced_motion,
             pixelRatio=pixel_ratio,
         )
