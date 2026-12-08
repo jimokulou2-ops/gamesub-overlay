@@ -24,7 +24,7 @@ from PySide6.QtCore import QUrl
 
 from . import paths
 
-PATCH_VERSION = 4
+PATCH_VERSION = 5
 CJK = re.compile(r'[㐀-鿿]')
 # `text:` bindings that show subtitles, not card labels (matched on their expression).
 SUBTITLE_BINDINGS = ('ticker.', 'plate.singleLine(', 'plate.presented')
@@ -131,8 +131,41 @@ def wrap_measures(source: str) -> tuple[str, int]:
     return ''.join(out), count
 
 
-def patch_police(source: str) -> tuple[str, list[str]]:
+# Police radio lines follow the caption colour (light colours only) and size.
+POLICE_STYLE = (
+    (r'(textObjectName: "policeCaptionPrimaryLine"\s*\n\s*color: )root\.cInkPrimary',
+     r'\1(gsStyle.plateColor || root.cInkPrimary)'),
+    (r'(textObjectName: "policeCaptionSourceLine"\s*\n\s*color: )root\.cSourceText',
+     r'\1(gsStyle.plateSecondaryColor || root.cSourceText)'),
+    (r'readonly property int pxCaption: 16', 'readonly property real pxCaption: Math.round(16*gsStyle.scale)'),
+    (r'readonly property int pxSource: 14', 'readonly property real pxSource: Math.round(14*gsStyle.scale)'),
+)
+# Lyrics follow the caption colour and size.
+LYRICS_STYLE = (
+    (r'color:line\.current \? "#FAFAFA" : "#E5E5E5"(\s*\n\s*)style:Text\.Outline; styleColor:"#141418"',
+     r'color:line.current ? gsStyle.primaryColor : gsStyle.secondaryColor\1style:Text.Outline; styleColor:gsStyle.outlineColor'),
+    (r'font\.weight:Font\.Normal; color:"#E5E5E5"; style:Text\.Outline; styleColor:"#141418"',
+     'font.weight:Font.Normal; color:gsStyle.secondaryColor; style:Text.Outline; styleColor:gsStyle.outlineColor'),
+    (r'(\[\d+,\d+,\d+\]\[Math\.max\(0,Math\.min\(2,sizePreset\)\)\])', r'(\1*gsStyle.scale)'),
+)
+
+
+def _apply(source: str, rules, name: str, counts=None) -> tuple[str, list[str]]:
     problems = []
+    for i, (pattern, repl) in enumerate(rules):
+        source, n = re.subn(pattern, repl, source)
+        want = (counts or {}).get(i, 1)
+        if n != want:
+            problems.append(f'{name} style rule {i}: {n} matches, expected {want}')
+    return source, problems
+
+
+def patch_lyrics(source: str) -> tuple[str, list[str]]:
+    return _apply(source, LYRICS_STYLE, 'lyrics', {2: 3})
+
+
+def patch_police(source: str) -> tuple[str, list[str]]:
+    source, problems = _apply(source, POLICE_STYLE, 'police')
     source, n = wrap_text_bindings(source)
     if n < 15:
         problems.append(f'only {n} police card text bindings found')
@@ -174,7 +207,8 @@ def patch_caption(source: str) -> tuple[str, list[str]]:
     return source, problems
 
 
-PATCHES = {'PoliceChannelOverlay.qml': patch_police, 'GameSubCaption.qml': patch_caption}
+PATCHES = {'PoliceChannelOverlay.qml': patch_police, 'GameSubCaption.qml': patch_caption,
+           'RadioLyricsOverlay.qml': patch_lyrics}
 
 
 def _fonts(source: str) -> str:

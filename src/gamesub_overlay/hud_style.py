@@ -31,6 +31,7 @@ class CaptionStyle(QObject):
     def __init__(self, color: str = '', size: int = DEFAULT_SIZE, parent=None):
         super().__init__(parent)
         self._primary, self._secondary, self._outline, self._px = WHITE, '#E5E5E5', '#141418', 27.0
+        self._plate, self._plate_secondary = '', ''
         self.update(color, size)
 
     def update(self, color: str, size: int):
@@ -43,11 +44,20 @@ class CaptionStyle(QObject):
             secondary = (c.darker(112) if _light(c) else c.lighter(125)).name()
             outline = '#141418' if _light(c) else '#F2F2F2'
         px = float(SIZES.get(size, SIZES[DEFAULT_SIZE]))
-        if (primary, secondary, outline, px) != (self._primary, self._secondary, self._outline, self._px):
-            self._primary, self._secondary, self._outline, self._px = primary, secondary, outline, px
+        # Police radio lines sit on a dark plate: a dark colour would be unreadable there, so those
+        # keep upstream's colours ('' = use the QML default).
+        plate = (primary, secondary) if primary != WHITE and _light(c) else ('', '')
+        new = (primary, secondary, outline, px, *plate)
+        if new != (self._primary, self._secondary, self._outline, self._px, self._plate, self._plate_secondary):
+            (self._primary, self._secondary, self._outline, self._px,
+             self._plate, self._plate_secondary) = new
             self.changed.emit()
 
     primaryColor = Property(str, lambda self: self._primary, notify=changed)
     secondaryColor = Property(str, lambda self: self._secondary, notify=changed)
     outlineColor = Property(str, lambda self: self._outline, notify=changed)
     basePx = Property(float, lambda self: self._px, notify=changed)
+    # Relative to the default size: lyrics and police radio scale with the caption size.
+    scale = Property(float, lambda self: self._px / SIZES[DEFAULT_SIZE], notify=changed)
+    plateColor = Property(str, lambda self: self._plate, notify=changed)
+    plateSecondaryColor = Property(str, lambda self: self._plate_secondary, notify=changed)

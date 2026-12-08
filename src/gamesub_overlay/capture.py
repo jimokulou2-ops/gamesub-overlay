@@ -113,8 +113,33 @@ class LoopbackSource(_Source):
         self._stream = self._pa.open(format=pyaudio.paFloat32, channels=self.channels, rate=self.rate,
                                      input=True, input_device_index=info['index'],
                                      frames_per_buffer=self._frames, stream_callback=callback)
+        # "Default output device" follows Windows: when the default changes (headset plugged in,
+        # USB speaker reconnected, streaming software...), the app reopens the new one.
+        self.follows_default = device is None
+        self.default_changed = False
+        if self.follows_default:
+            import threading
+            self._watch_stop = threading.Event()
+            threading.Thread(target=self._watch_default, name='default-device-watch', daemon=True).start()
+
+    def _watch_default(self):
+        import pyaudiowpatch as pyaudio
+        while not self._watch_stop.wait(3.0):
+            try:
+                pa = pyaudio.PyAudio()      # a fresh instance sees the current default
+                try:
+                    name = pa.get_default_wasapi_loopback()['name']
+                finally:
+                    pa.terminate()
+            except Exception:
+                continue
+            if name != self.name:
+                self.default_changed = True
+                return
 
     def close(self):
+        if getattr(self, '_watch_stop', None) is not None:
+            self._watch_stop.set()
         try:
             self._stream.stop_stream()
             self._stream.close()

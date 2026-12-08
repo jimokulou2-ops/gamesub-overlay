@@ -10,6 +10,29 @@ from pathlib import Path
 import sys
 
 
+def _setup_logging():
+    """%APPDATA%/GameSubOverlay/overlay.log (two files of 1 MB): attach it to bug reports."""
+    import logging
+    from logging.handlers import RotatingFileHandler
+    from . import __version__
+    from .config import settings_dir
+    try:
+        settings_dir().mkdir(parents=True, exist_ok=True)
+        handler = RotatingFileHandler(settings_dir() / 'overlay.log', maxBytes=1_000_000, backupCount=1,
+                                      encoding='utf-8')
+    except OSError:
+        return
+    handler.setFormatter(logging.Formatter('%(asctime)s %(levelname)s %(name)s: %(message)s'))
+    root = logging.getLogger()
+    root.addHandler(handler)
+    root.setLevel(logging.INFO)
+
+    def excepthook(kind, value, tb):   # pythonw has no console: keep errors in the log
+        logging.getLogger('gamesub_overlay').error('unhandled error', exc_info=(kind, value, tb))
+    sys.excepthook = excepthook
+    logging.getLogger('gamesub_overlay').info('GameSub Overlay %s starting', __version__)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog='gamesub-overlay')
     p.add_argument('--data', help='GameSub database folder (contains resources.json)')
@@ -27,6 +50,7 @@ def main(argv=None):
             print(f"{index:3} {'*' if default else ' '} {name}  {rate} Hz  {channels} ch")
         return 0
 
+    _setup_logging()
     from PySide6.QtWidgets import QApplication
     from .app import OverlayApp
     from .config import Settings

@@ -1,6 +1,7 @@
 """Tray application: owns the audio source, backend worker, HUD state and overlay window."""
 
 from datetime import datetime
+import logging
 from pathlib import Path
 import queue
 import threading
@@ -20,6 +21,8 @@ from .languagepacks import installed_pack, libraries_with_language
 from . import hud_i18n, hud_style
 from . import database, subpack, updates
 from .worker import Worker
+
+log = logging.getLogger('gamesub_overlay')
 
 APP = 'GameSub Overlay'
 WINDOW_HINT_AFTER_S = 60      # no game window this long after starting -> suggest choosing one
@@ -279,9 +282,12 @@ class OverlayApp:
             else:
                 self.source = LoopbackSource(self.settings.device)
         except Exception as exc:  # device missing, unsupported format...
+            log.exception('could not open the audio device %r', self.settings.device)
             self._set_status(tr('Could not open the audio device: {error}', error=exc))
             self._notify(self.status, self._popup_menu, warning=True)
             return
+        log.info('listening to %s (%s)', self.source.name,
+                 'replay' if self.replay else 'follows the default' if self.settings.device is None else 'chosen')
         lang = self.subtitle_language
         try:
             self.worker = Worker(self.settings, self.source, 'zh-Hant' if lang == 'zh-Hant' else 'zh-Hans',
@@ -321,11 +327,16 @@ class OverlayApp:
 
     # -- periodic work ---------------------------------------------------------------
     def _tick(self):
+        if getattr(self.source, 'default_changed', False):
+            log.info('default output device changed (was %s), reopening', self.source.name)
+            self.restart()
+            return
         w = self.worker
         if w is not None:
             for event in w.poll_events():
                 kind = event.get('event')
                 if kind == '_failed':
+                    log.error('recognition backend failed: %s', event['message'])
                     self._set_status(event['message'])
                     self._notify(event['message'], warning=True)
                     self.stop()
