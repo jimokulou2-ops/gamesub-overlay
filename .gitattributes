@@ -5,3 +5,4 @@
 *.ttf binary
 *.png binary
 *.jpg binary
+translations/** text eol=lf

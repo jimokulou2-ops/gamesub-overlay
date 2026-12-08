@@ -28,6 +28,7 @@ dev = [
 
 [project.scripts]
 gamesub-overlay = "gamesub_overlay.__main__:main"
+gamesub-subpack = "gamesub_overlay.subpack:main"
 
 [project.gui-scripts]
 gamesub-overlay-gui = "gamesub_overlay.__main__:main"

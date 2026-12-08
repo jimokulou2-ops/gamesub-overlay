@@ -1,0 +1,22 @@
+name: translations
+
+on:
+  pull_request:
+    paths: ['translations/**', 'src/gamesub_overlay/subpack.py', 'src/gamesub_overlay/i18n.py', '.github/workflows/translations.yml']
+  push:
+    branches: [main]
+    paths: ['translations/**']
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # The checker only needs the standard library; no game data is involved.
+      - name: Check subtitle translations
+        run: PYTHONPATH=src python -c "import sys; from gamesub_overlay import subpack; sys.exit(subpack.check([]))"
+      - name: Check interface translations
+        run: PYTHONPATH=src python scripts/update_ui_strings.py --check

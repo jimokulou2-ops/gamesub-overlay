@@ -17,6 +17,7 @@ from .config import LIBRARIES, MONITOR, Settings, any_library_enabled, settings_
 from .hudstate import HudState, load_custom_layout
 from .i18n import tr
 from .languagepacks import installed_pack
+from . import subpack
 from .worker import Worker
 
 APP = 'GameSub Overlay'
@@ -170,6 +171,8 @@ class OverlayApp:
 
     def start(self):
         self.stop()
+        if self.settings.data_dir:   # compile community translations if they changed (no-op otherwise)
+            subpack.ensure_built(Path(self.settings.data_dir), self.subtitle_language)
         self._apply_subtitle_language()
         if not self.ensure_data_dir():
             self._set_status(tr('No database folder set'))
@@ -258,7 +261,7 @@ class OverlayApp:
         if self.subtitle_language not in ('en', 'zh-Hans', 'zh-Hant') and self.state.original_only:
             missing = [names[n] for n in LIBRARIES if n in self.state.original_only]
             status += '\n' + tr('No {language} subtitles for {names}; showing the original English',
-                                language=i18n.LANGUAGES.get(self.subtitle_language, self.subtitle_language),
+                                language=i18n.language_name(self.subtitle_language),
                                 names=', '.join(missing))
         if self.source and self.source.recording:
             status += ' ' + tr('(recording)')
@@ -477,15 +480,17 @@ class OverlayApp:
                     self.toggle_recording, enabled=self.source is not None)
 
         lang = m.addMenu(tr('Language'))
-        system = i18n.LANGUAGES.get(i18n.system_language(), 'English')
+        system = i18n.language_name(i18n.system_language())
         ui = lang.addMenu(tr('Interface'))
         self._radio_group(ui, [('', tr('Follow Windows ({language})', language=system))] +
-                          list(i18n.LANGUAGES.items()), s.ui_language, self.set_ui_language)
+                          list(i18n.ui_languages().items()), s.ui_language, self.set_ui_language)
         sub = lang.addMenu(tr('Subtitles'))
-        current_ui = i18n.LANGUAGES.get(self.ui_language, self.ui_language)
+        current_ui = i18n.language_name(self.ui_language)
         options = [('', tr('Same as interface ({language})', language=current_ui))]
-        for code in i18n.SUBTITLE_LANGUAGES:
-            label = i18n.LANGUAGES[code]
+        codes = list(i18n.SUBTITLE_LANGUAGES)
+        codes += [c for c in subpack.languages_with_translations() if c not in codes]
+        for code in codes:
+            label = i18n.language_name(code)
             if code == 'en':
                 label += ' ' + tr('(original lines)')
             elif code not in ('zh-Hans', 'zh-Hant') and installed_pack(Path(s.data_dir), code) is None:

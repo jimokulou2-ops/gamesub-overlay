@@ -8,3 +8,4 @@ dist/
 /bench/results/
 *.wav
 *.sqlite
+/work/

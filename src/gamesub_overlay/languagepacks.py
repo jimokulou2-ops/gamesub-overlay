@@ -15,6 +15,7 @@ audio_revision, so the unmodified backend accepts it. A library whose upstream d
 since changed (different audio_revision) is skipped and its lines are shown in English.
 """
 
+from contextlib import closing
 import json
 from pathlib import Path
 import sqlite3
@@ -24,7 +25,7 @@ PACK_FORMAT = 1
 
 def _meta(db_path: Path) -> dict:
     try:
-        with sqlite3.connect(db_path.as_uri() + '?mode=ro', uri=True) as db:
+        with closing(sqlite3.connect(db_path.as_uri() + '?mode=ro', uri=True)) as db:
             return dict(db.execute('SELECT key, value FROM meta'))
     except sqlite3.Error:
         return {}

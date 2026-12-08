@@ -31,7 +31,22 @@ def system_language() -> str:
             return 'zh-Hant'
         return 'zh-Hans'
     code = name.split('_')[0]
-    return code if code in LANGUAGES else 'en'
+    return code if code in ui_languages() else 'en'
+
+
+def ui_languages() -> dict[str, str]:
+    """LANGUAGES plus any language a contributor added as translations/<code>/ui.csv."""
+    found = {p.parent.name for p in (paths.ROOT / 'translations').glob('*/ui.csv')}
+    return {**LANGUAGES, **{code: language_name(code) for code in sorted(found - set(LANGUAGES))}}
+
+
+def language_name(code: str) -> str:
+    """Name of a language in that language (for codes contributors add beyond LANGUAGES)."""
+    if code in LANGUAGES:
+        return LANGUAGES[code]
+    from PySide6.QtCore import QLocale
+    name = QLocale(code.replace('-', '_')).nativeLanguageName()
+    return f'{name[:1].upper()}{name[1:]}' if name else code
 
 
 def load_table(code: str) -> dict[str, str]:
@@ -50,7 +65,7 @@ def load_table(code: str) -> dict[str, str]:
 
 def set_language(code: str) -> str:
     global _table, _current
-    _current = code if code in LANGUAGES else 'en'
+    _current = code if code in ui_languages() else 'en'
     _table = {} if _current == 'en' else load_table(_current)
     return _current
 
