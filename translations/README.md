@@ -16,14 +16,6 @@ LibreOffice or any text editor.
 `<lang>` is a language code such as `es`, `fr`, `pt-BR` or `de`. Simplified/Traditional
 Chinese come with the database and English needs no translation (the original lines are shown).
 
-### What we do not accept
-
-- **Song lyrics** (`music`): copyrighted. Songs keep showing their original lyrics.
-- **Police radio** (`police`): built from about a million combined phrases, so it stays in English for now.
-- **The game's English text**: the repository stores only *keys* and *translations*. Your
-  comparison sheet (below) holds the English and Chinese lines, comes from *your own*
-  copy of the database and lives in `work/`, which is never committed.
-
 ### Interface (`ui.csv`)
 
 Two columns: `source` (English, do not change) and `translation`. Keep `{placeholders}`
@@ -113,12 +105,6 @@ save them as UTF-8 without BOM with LF line endings.
 | 字幕（电台主持和广告、路人对话） | `translations/<语言>/radio/*.csv`、`translations/<语言>/npc/*.csv` | 字幕语言 |
 
 `<语言>` 是语言代码，比如 `es`、`fr`、`pt-BR`、`de`。简体、繁体中文随数据库提供，英文不用翻译（直接显示原文）。
-
-### 不接受的内容
-
-- **歌词**（`music`）：有版权，歌曲始终显示原歌词。
-- **警方电台**（`police`）：约 108 万句由片段拼成，暂时保持英文。
-- **游戏英文原文**：仓库只存 *key* 和 *译文*。下面说的对照表里有英文和中文，它由你**自己**下载的数据库生成，放在 `work/` 里，永远不提交。
 
 ### 界面（`ui.csv`）
 

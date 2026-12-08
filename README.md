@@ -170,12 +170,6 @@ Translations are plain CSV sheets that open in Excel, LibreOffice or any text ed
 
 Step-by-step guide: **[translations/README.md](translations/README.md)** (English and Chinese).
 
-> [!IMPORTANT]
-> Out of respect for copyright the repository stores **only keys and translations**, never the game's own text;
-> comparison sheets are generated on your computer. **Song lyrics are not accepted** (a translated lyric is a
-> derivative of the song). **Police radio stays in English for now**: it is built from about 1.08 million
-> combined fragments and can't be translated line by line.
-
 ### Other ways to help
 
 - 🐞 **Report problems** in [Issues](https://github.com/jimokulou2-ops/gamesub-overlay/issues) with a screenshot, ideally with a **Record while testing** recording
