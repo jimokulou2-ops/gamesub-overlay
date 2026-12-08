@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox, QSy
 
 from . import __version__, demo, overlay
 from .capture import FileSource, LoopbackSource, list_loopback_devices
-from .config import LIBRARIES, Settings, any_library_enabled, settings_dir
+from .config import LIBRARIES, MONITOR, Settings, any_library_enabled, settings_dir
 from .hudstate import HudState
 from .worker import Worker
 
@@ -60,7 +60,7 @@ class OverlayApp:
         self.tray.show()
 
         self.timer = QTimer(interval=33, timeout=self._tick)
-        self.geometry_timer = QTimer(interval=500, timeout=self._update_geometry)
+        self.geometry_timer = QTimer(interval=250, timeout=self._update_geometry)
         self._update_geometry()
         self.window.show_overlay()
         self.timer.start()
@@ -187,17 +187,38 @@ class OverlayApp:
     def _update_geometry(self):
         s = self.settings
         rect = None
-        if s.target_process:
-            if self._target_hwnd is None or overlay.client_rect(self._target_hwnd) is None:
-                self._target_hwnd = overlay.find_window(s.target_process)
-            if self._target_hwnd:
-                phys = overlay.client_rect(self._target_hwnd)
-                if phys is not None:
-                    rect = overlay.physical_to_logical(phys)
+        hidden = False
+        if s.target_process != MONITOR:
+            patterns = [s.target_process] if s.target_process else s.game_processes
+            hwnd = self._target_hwnd
+            if hwnd is None or not overlay.user32 or not overlay.user32.IsWindow(hwnd) or overlay.is_minimized(hwnd):
+                hwnd = self._target_hwnd = overlay.find_window(patterns)
+            if hwnd:
+                if overlay.is_minimized(hwnd):
+                    hidden = True
+                else:
+                    phys = overlay.client_rect(hwnd)
+                    if phys is not None:
+                        rect = overlay.physical_to_logical(phys)
+        if hidden:
+            if self.window.isVisible():
+                self.window.hide()
+            return
         if rect is None:
             rect = overlay.monitor_rect(s.monitor)
+        if s.fit_16x9:
+            rect = overlay.fit_aspect(rect)
         self.window.place(rect)
+        if not self.window.isVisible():
+            self.window.show_overlay()
         self.window.keep_on_top()
+
+    @property
+    def following(self) -> str:
+        """Description of what the overlay currently covers, for the menu."""
+        if self._target_hwnd and self.settings.target_process != MONITOR:
+            return 'game'
+        return 'monitor'
 
     def _next_demo(self):
         kind = demo.DEMO_KINDS[self._demo_index % len(demo.DEMO_KINDS)]
@@ -335,8 +356,13 @@ class OverlayApp:
         off.addAction('归零', lambda: self.set_offset(0))
 
         place = m.addMenu('叠加位置')
-        self._radio_group(place, [('', '整个显示器')] + [(name, f'跟随窗口：{name}') for name in self._window_choices()],
+        found = '（已找到游戏窗口）' if self.following == 'game' and not s.target_process else ''
+        self._radio_group(place, [('', f'自动：跟随游戏窗口{found}'), (MONITOR, '整个显示器')] +
+                          [(name, f'跟随窗口：{name}') for name in self._window_choices()],
                           s.target_process, lambda v: self._set_target(v))
+        place.addSeparator()
+        self._check(place, '限制在 16:9 画面内', s.fit_16x9,
+                    lambda on: (setattr(s, 'fit_16x9', on), self.save(), self._update_geometry()))
         screens = QGuiApplication.screens()
         if len(screens) > 1:
             mon = place.addMenu('显示器')
@@ -370,7 +396,7 @@ class OverlayApp:
     def _window_choices(self):
         names = {name for _, name, _ in overlay.top_level_windows() if name and name.lower() not in (
             'explorer.exe', 'textinputhost.exe', 'applicationframehost.exe', 'systemsettings.exe')}
-        if self.settings.target_process:
+        if self.settings.target_process and self.settings.target_process != MONITOR:
             names.add(self.settings.target_process)
         return sorted(names, key=str.lower)
 

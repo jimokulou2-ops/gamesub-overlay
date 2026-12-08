@@ -5,6 +5,10 @@ import json
 import os
 from pathlib import Path
 
+MONITOR = '<monitor>'
+# Executables of the GTA VI PC builds the overlay follows automatically (fnmatch, case-insensitive).
+GAME_PROCESSES = ('victory*.exe', 'larp*.exe', 'gta6*.exe', 'gtavi*.exe', 'game_scarlett*.exe')
+
 LIBRARIES = ('radio', 'music', 'npc', 'police')
 # Resource ids in the upstream manifest that belong to each user-facing library.
 LIBRARY_RESOURCES = {
@@ -34,8 +38,12 @@ class Settings:
     device: int | None = None
     record_dir: str = ''         # where "record while testing" writes WAV files
     # Overlay placement
-    target_process: str = ''     # follow this process's main window (e.g. victory.exe); empty = monitor
-    monitor: int = 0             # monitor index used when no target window is followed
+    # Overlay target: '' = auto (follow a window matching game_processes, else the monitor),
+    # MONITOR = always cover the monitor, anything else = follow that exe name.
+    target_process: str = ''
+    game_processes: list = field(default_factory=lambda: list(GAME_PROCESSES))
+    monitor: int = 0             # monitor index used when no game window is followed
+    fit_16x9: bool = True        # keep the HUD inside the centred 16:9 game picture
     # HUD appearance (same meanings and value ranges as Veyra's GameSub preferences)
     display_mode: int = 0        # 0 Chinese first, 1 original only, 2 bilingual
     size: int = 1                # 0 small, 1 medium, 2 large

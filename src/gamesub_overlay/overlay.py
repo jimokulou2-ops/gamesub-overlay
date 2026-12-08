@@ -1,6 +1,7 @@
 """Transparent, always-on-top, click-through window that hosts upstream Hud.qml."""
 
 import ctypes
+import os
 from ctypes import wintypes
 import sys
 
@@ -88,6 +89,7 @@ if user32 is not None:
     def top_level_windows():
         """Visible, titled, non-minimized top-level windows as (hwnd, process name, title)."""
         result = []
+        own_pid = os.getpid()
 
         def callback(hwnd, _):
             if not user32.IsWindowVisible(hwnd) or user32.GetWindow(hwnd, 4):  # GW_OWNER
@@ -99,23 +101,40 @@ if user32 is not None:
             user32.GetWindowTextW(hwnd, title, length + 1)
             pid = wintypes.DWORD()
             user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+            if pid.value == own_pid:  # never follow our own overlay
+                return True
             result.append((hwnd, _process_name(pid.value), title.value))
             return True
 
         user32.EnumWindows(WNDENUMPROC(callback), 0)
         return result
 
-    def find_window(process: str):
-        process = process.lower()
-        best, best_area = None, 0
+    def find_window(patterns):
+        """Largest visible window of a process whose exe name matches one of the patterns.
+
+        Minimized windows are returned only when no other match exists (callers hide the
+        overlay while the game is minimized instead of falling back to the whole monitor).
+        """
+        import fnmatch
+        if isinstance(patterns, str):
+            patterns = [patterns]
+        patterns = [p.lower() for p in patterns if p]
+        best, best_area, minimized = None, 0, None
         for hwnd, name, _ in top_level_windows():
-            if name.lower() != process:
+            name = name.lower()
+            if not any(fnmatch.fnmatchcase(name, p) for p in patterns):
+                continue
+            if user32.IsIconic(hwnd):
+                minimized = minimized or hwnd
                 continue
             rect = client_rect(hwnd)
             area = rect.width() * rect.height() if rect else 0
             if area > best_area:
                 best, best_area = hwnd, area
-        return best
+        return best or minimized
+
+    def is_minimized(hwnd) -> bool:
+        return bool(user32.IsIconic(hwnd))
 
     def client_rect(hwnd) -> QRect | None:
         """Client area in physical screen pixels."""
@@ -132,8 +151,11 @@ else:  # pragma: no cover
     def top_level_windows():
         return []
 
-    def find_window(process):
+    def find_window(patterns):
         return None
+
+    def is_minimized(hwnd):
+        return False
 
     def client_rect(hwnd):
         return None
@@ -149,6 +171,17 @@ def physical_to_logical(rect: QRect) -> QRect:
             return QRect(geo.x() + round((rect.x() - geo.x()) / dpr), geo.y() + round((rect.y() - geo.y()) / dpr),
                          round(rect.width() / dpr), round(rect.height() / dpr))
     return rect
+
+
+def fit_aspect(rect: QRect, ratio: float = 16 / 9) -> QRect:
+    """Largest centred rectangle of the given aspect ratio inside rect (the game picture)."""
+    if rect.width() <= 0 or rect.height() <= 0:
+        return rect
+    if rect.width() / rect.height() > ratio:
+        w = round(rect.height() * ratio)
+        return QRect(rect.x() + (rect.width() - w) // 2, rect.y(), w, rect.height())
+    h = round(rect.width() / ratio)
+    return QRect(rect.x(), rect.y() + (rect.height() - h) // 2, rect.width(), h)
 
 
 def monitor_rect(index: int) -> QRect:
