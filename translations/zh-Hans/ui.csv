@@ -1,4 +1,5 @@
 source,translation
+GameSub Overlay is already running. Its icon is in the notification area at the bottom right (click the arrow there if you do not see it).,GameSub Overlay 已经在运行了。它的图标在屏幕右下角的通知区域（看不到的话点那里的小箭头）。
 Radio,电台
 Music,歌曲
 Pedestrians,路人
@@ -7,12 +8,23 @@ Radio / podcasts,电台 / 播客
 Song lyrics,歌曲歌词
 Pedestrian NPCs (more CPU),路人 NPC（较耗 CPU）
 Police radio (more CPU and memory),警用频道（较耗 CPU 和内存）
-"Choose the LocalizationPlus database folder (the GameSub folder that contains resources.json).
-The database has to be downloaded and prepared first, see the README.","请选择 LocalizationPlus 数据库目录（包含 resources.json 的 GameSub 文件夹）。
-数据库需先下载并准备，见 README。"
-Choose the GameSub database folder,选择 GameSub 数据库目录
+No database folder set,未设置数据库目录
+"Subtitles need the LocalizationPlus database (about 2.2 GB to download, 7 GB once prepared).
+
+1. Download the four database ZIP files (Radio, Music, NPC, Police) from the download page.
+2. Extract all of them into one folder, for example D:\GameSub.
+3. Choose that folder here. It is prepared automatically the first time (a few minutes).","字幕需要 LocalizationPlus 数据库（下载约 2.2 GB，准备后约 7 GB）。
+
+1. 在下载页下载四个数据库 ZIP（电台、歌曲、路人、警情）。
+2. 把它们全部解压到同一个文件夹，例如 D:\GameSub。
+3. 在这里选择那个文件夹。第一次会自动准备（需要几分钟）。"
+Choose folder…,选择文件夹…
+Open the download page,打开下载页
+Preparing the database…,正在准备数据库…
+Preparing the database for first use. This takes a few minutes; subtitles start by themselves when it is done.,正在首次准备数据库，需要几分钟；完成后会自动开始显示字幕。
 Loading subtitle resources…,正在加载字幕资源…
 On: {names},已开：{names}
+Choose the GameSub database folder,选择 GameSub 数据库目录
 Choose a HUD layout file,选择 HUD 布局文件
 Recognition libraries,识别库
 "Fast police scan (finds calls sooner, about 0.3 more CPU cores)",警频快速检索（更快发现，多约 0.3 核）
@@ -32,10 +44,16 @@ Database folder…,数据库目录…
 Open the recordings folder,打开录音文件夹
 Open the settings folder,打开设置文件夹
 Restart recognition,重新启动识别
+Updates,更新
+Check for new versions automatically,自动检查新版本
+Check now,立即检查
+Open the releases page,打开发布页
 Quit (v{version}),退出（v{version}）
 "Demo mode: sample subtitles, no recognition",演示模式：显示示例字幕，不识别声音
-There is no resources.json in that folder.,该目录下没有 resources.json。
-No database folder set,未设置数据库目录
+Preparing the database needs about 12 GB of free space on that drive. Free some space if preparation fails.,准备数据库需要该磁盘有约 12 GB 可用空间。如果准备失败，请先清理一些空间。
+The database is ready.,数据库已准备好。
+Preparing the database failed: {error},准备数据库失败：{error}
+GameSub Overlay {version} is available. Click here to open the download page.,GameSub Overlay {version} 已发布，点这里打开下载页。
 All recognition libraries are turned off,所有识别库都已关闭
 off: {names},未开：{names}
 No {language} subtitles for {names}; showing the original English,{names} 没有{language}字幕，显示英文原文
@@ -46,6 +64,7 @@ No window of {name} was found.,没有找到 {name} 的窗口。
 "No game sound detected on ""{current}"". Check that the game is not muted, or choose the device under Audio source.",“{current}”上没有检测到游戏声音。请确认游戏没有静音，或在“音频来源”中选择设备。
 Recording started: {path},开始录音：{path}
 Recording saved: {path},录音已保存：{path}
+There is no GameSub database in that folder. Extract all four database ZIP files into one folder and choose that folder.,这个文件夹里没有 GameSub 数据库。请把四个数据库 ZIP 全部解压到同一个文件夹，再选择那个文件夹。
 The layout file is not valid; the built-in layout is used.,布局文件无效，已使用内置布局。
 Same as interface ({language}),跟随界面（{language}）
 Text,文字
@@ -60,6 +79,8 @@ Earlier by {ms} ms,提前 {ms} ms
 (game window found),（已找到游戏窗口）
 Monitor,显示器
 Audio source,音频来源
+Download version {version}…,下载 {version} 版…
+You have the latest version ({version}).,已经是最新版本（{version}）。
 Could not open the audio device: {error},无法打开音频：{error}
 Could not start the recognition backend: {error},无法启动识别后端：{error}
 Click here to choose the window to follow.,点此选择要跟随的窗口。

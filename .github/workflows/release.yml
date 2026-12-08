@@ -1,0 +1,78 @@
+name: release
+
+# Push a tag such as v0.2.0 (matching __version__ in src/gamesub_overlay/__init__.py).
+# The workflow builds everything from source on a clean Windows runner, tests the portable
+# build and attaches it to a *draft* release; publish the draft on GitHub after a last look.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:   # manual run: builds and uploads the ZIP as a workflow artifact only
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ilammy/msvc-dev-cmd@v1          # cl, link and VCToolsRedistDir for the VC++ runtime
+        with:
+          arch: x64
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Check the tag matches the version
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path src/gamesub_overlay/__init__.py -Pattern "__version__ = '(.+)'").Matches[0].Groups[1].Value
+          if ("v$version" -ne "${{ github.ref_name }}") { throw "tag ${{ github.ref_name }} does not match __version__ $version" }
+
+      - name: Python environment
+        run: uv sync --frozen
+
+      - name: Native recognition libraries
+        shell: pwsh
+        run: ./scripts/build_native.ps1
+
+      - name: Tests
+        run: uv run pytest tests -q
+
+      - name: Translation checks
+        shell: pwsh
+        run: |
+          uv run python scripts/update_ui_strings.py --check
+          uv run gamesub-subpack check
+
+      - name: Portable build
+        run: uv run python scripts/build_dist.py
+
+      - name: Smoke test the portable build
+        shell: pwsh
+        env:
+          PYTHONPATH: C:\does-not-exist   # the bundled runtime must ignore it
+        run: |
+          $py = "dist/GameSubOverlay/runtime/python.exe"
+          & $py -c "import numpy, scipy, numba, soundfile, pyaudiowpatch, zstandard, PySide6.QtQuick, gamesub.veyra_worker, gamesub_overlay.app; from gamesub_overlay import paths; assert paths.COMPAT_DLL.is_file() and paths.HUD_QML.is_file(); print('imports ok')"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $tmp = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP e2e)
+          & $py -c "import sys, pathlib; sys.path.insert(0, 'tests'); import test_e2e_worker as t; t.test_replay_produces_captions(pathlib.Path(sys.argv[1])); print('portable e2e ok')" $tmp
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GameSubOverlay-win64
+          path: |
+            dist/*.zip
+            dist/*.sha256
+
+      - name: Draft release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" (Get-ChildItem dist/*.zip, dist/*.sha256).FullName `
+            --draft --title "GameSub Overlay ${{ github.ref_name }}" --notes-file packaging/RELEASE_NOTES.md

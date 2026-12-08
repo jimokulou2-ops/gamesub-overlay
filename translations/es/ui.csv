@@ -1,4 +1,5 @@
 source,translation
+GameSub Overlay is already running. Its icon is in the notification area at the bottom right (click the arrow there if you do not see it).,"GameSub Overlay ya se está ejecutando. Su icono está en el área de notificación, abajo a la derecha (pulsa la flecha si no lo ves)."
 Radio,Radio
 Music,Música
 Pedestrians,Peatones
@@ -7,12 +8,23 @@ Radio / podcasts,Radio / pódcasts
 Song lyrics,Letras de canciones
 Pedestrian NPCs (more CPU),Peatones NPC (más CPU)
 Police radio (more CPU and memory),Radio policial (más CPU y memoria)
-"Choose the LocalizationPlus database folder (the GameSub folder that contains resources.json).
-The database has to be downloaded and prepared first, see the README.","Elige la carpeta de la base de datos de LocalizationPlus (la carpeta GameSub que contiene resources.json).
-Primero hay que descargar y preparar la base de datos; consulta el README."
-Choose the GameSub database folder,Elegir la carpeta de la base de datos GameSub
+No database folder set,No se ha configurado la carpeta de la base de datos
+"Subtitles need the LocalizationPlus database (about 2.2 GB to download, 7 GB once prepared).
+
+1. Download the four database ZIP files (Radio, Music, NPC, Police) from the download page.
+2. Extract all of them into one folder, for example D:\GameSub.
+3. Choose that folder here. It is prepared automatically the first time (a few minutes).","Los subtítulos necesitan la base de datos de LocalizationPlus (unos 2,2 GB de descarga, 7 GB una vez preparada).
+
+1. Descarga los cuatro archivos ZIP de la base de datos (Radio, Music, NPC, Police) desde la página de descarga.
+2. Extráelos todos en una misma carpeta, por ejemplo D:\GameSub.
+3. Elige esa carpeta aquí. La primera vez se prepara automáticamente (unos minutos)."
+Choose folder…,Elegir carpeta…
+Open the download page,Abrir la página de descarga
+Preparing the database…,Preparando la base de datos…
+Preparing the database for first use. This takes a few minutes; subtitles start by themselves when it is done.,Preparando la base de datos por primera vez. Tarda unos minutos; los subtítulos empezarán solos al terminar.
 Loading subtitle resources…,Cargando recursos de subtítulos…
 On: {names},Activado: {names}
+Choose the GameSub database folder,Elegir la carpeta de la base de datos GameSub
 Choose a HUD layout file,Elegir un archivo de diseño del HUD
 Recognition libraries,Bibliotecas de reconocimiento
 "Fast police scan (finds calls sooner, about 0.3 more CPU cores)","Búsqueda policial rápida (detecta antes, unos 0,3 núcleos más)"
@@ -32,10 +44,16 @@ Database folder…,Carpeta de la base de datos…
 Open the recordings folder,Abrir la carpeta de grabaciones
 Open the settings folder,Abrir la carpeta de configuración
 Restart recognition,Reiniciar el reconocimiento
+Updates,Actualizaciones
+Check for new versions automatically,Buscar versiones nuevas automáticamente
+Check now,Buscar ahora
+Open the releases page,Abrir la página de versiones
 Quit (v{version}),Salir (v{version})
 "Demo mode: sample subtitles, no recognition","Modo demostración: subtítulos de ejemplo, sin reconocimiento"
-There is no resources.json in that folder.,No hay ningún resources.json en esa carpeta.
-No database folder set,No se ha configurado la carpeta de la base de datos
+Preparing the database needs about 12 GB of free space on that drive. Free some space if preparation fails.,"Preparar la base de datos necesita unos 12 GB libres en esa unidad. Si falla, libera algo de espacio."
+The database is ready.,La base de datos está lista.
+Preparing the database failed: {error},No se pudo preparar la base de datos: {error}
+GameSub Overlay {version} is available. Click here to open the download page.,Ya está disponible GameSub Overlay {version}. Pulsa aquí para abrir la página de descarga.
 All recognition libraries are turned off,Todas las bibliotecas de reconocimiento están desactivadas
 off: {names},desactivado: {names}
 No {language} subtitles for {names}; showing the original English,No hay subtítulos en {language} para {names}; se muestra el inglés original
@@ -46,6 +64,7 @@ No window of {name} was found.,No se encontró ninguna ventana de {name}.
 "No game sound detected on ""{current}"". Check that the game is not muted, or choose the device under Audio source.","No se detecta sonido del juego en ""{current}"". Comprueba que el juego no esté silenciado o elige el dispositivo en Fuente de audio."
 Recording started: {path},Grabación iniciada: {path}
 Recording saved: {path},Grabación guardada: {path}
+There is no GameSub database in that folder. Extract all four database ZIP files into one folder and choose that folder.,No hay ninguna base de datos de GameSub en esa carpeta. Extrae los cuatro ZIP de la base de datos en una misma carpeta y elige esa carpeta.
 The layout file is not valid; the built-in layout is used.,El archivo de diseño no es válido; se usa el diseño integrado.
 Same as interface ({language}),Igual que la interfaz ({language})
 Text,Texto
@@ -60,6 +79,8 @@ Earlier by {ms} ms,Adelantar {ms} ms
 (game window found),(ventana del juego encontrada)
 Monitor,Monitor
 Audio source,Fuente de audio
+Download version {version}…,Descargar la versión {version}…
+You have the latest version ({version}).,Tienes la versión más reciente ({version}).
 Could not open the audio device: {error},No se pudo abrir el dispositivo de audio: {error}
 Could not start the recognition backend: {error},No se pudo iniciar el motor de reconocimiento: {error}
 Click here to choose the window to follow.,Haz clic aquí para elegir la ventana que seguir.

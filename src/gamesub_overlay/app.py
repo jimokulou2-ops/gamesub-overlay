@@ -11,13 +11,13 @@ from PySide6.QtGui import (QAction, QActionGroup, QColor, QCursor, QDesktopServi
                            QIcon, QPainter, QPixmap)
 from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox, QSystemTrayIcon
 
-from . import __version__, demo, i18n, overlay
+from . import __version__, demo, i18n, overlay, paths
 from .capture import FileSource, LoopbackSource, SOUND_THRESHOLD, list_loopback_devices, probe_devices
 from .config import LIBRARIES, MONITOR, Settings, any_library_enabled, settings_dir
 from .hudstate import HudState, load_custom_layout
 from .i18n import tr
 from .languagepacks import installed_pack
-from . import subpack
+from . import database, subpack, updates
 from .worker import Worker
 
 APP = 'GameSub Overlay'
@@ -35,6 +35,9 @@ def _library_names():
 
 
 def _icon() -> QIcon:
+    icon_file = paths.ROOT / 'assets' / 'icon.ico'     # same picture as GameSubOverlay.exe
+    if icon_file.is_file():
+        return QIcon(str(icon_file))
     pix = QPixmap(64, 64)
     pix.fill(QColor(0, 0, 0, 0))
     p = QPainter(pix)
@@ -63,6 +66,7 @@ class OverlayApp:
         self.worker: Worker | None = None
         self.status = ''
         i18n.set_language(self.ui_language)
+        i18n.install_qt_translations(app)
         self.state = HudState(settings)
         self.window = overlay.HudWindow()
         self._pushed_revision = -1
@@ -77,6 +81,9 @@ class OverlayApp:
         self._audio_hint_done = False
         self._probe_results: queue.Queue = queue.Queue()
         self._message_action = None
+        self._prepare_job: database.PrepareJob | None = None
+        self._update: tuple[str, str] | None = None     # (version, page) of a newer release
+        self._update_results: queue.Queue = queue.Queue()
 
         self.tray = QSystemTrayIcon(_icon())
         self.tray.setToolTip(APP)
@@ -101,6 +108,7 @@ class OverlayApp:
         else:
             self.hint_timer.start()
             self.start()
+            QTimer.singleShot(15000, self._check_for_update)
 
     # -- languages ---------------------------------------------------------------------
     @property
@@ -154,20 +162,87 @@ class OverlayApp:
         self._build_menu()
         self.menu.popup(QCursor.pos())
 
+    # -- database --------------------------------------------------------------------
     def ensure_data_dir(self) -> bool:
-        if self.settings.data_dir and self.settings.manifest().is_file():
+        """True when the database is ready. Otherwise guides the user or prepares it, and returns False
+        (start() runs again by itself once a folder was chosen or preparation finished)."""
+        if self._prepare_job:
+            self._set_status(tr('Preparing the database…'))
+            return False
+        root = Path(self.settings.data_dir) if self.settings.data_dir else None
+        if root and database.is_ready(root):
             return True
-        QMessageBox.information(None, APP, tr('Choose the LocalizationPlus database folder (the GameSub folder that '
-                                              'contains resources.json).\nThe database has to be downloaded and '
-                                              'prepared first, see the README.'))
-        folder = QFileDialog.getExistingDirectory(None, tr('Choose the GameSub database folder'))
-        if folder and (Path(folder) / 'resources.json').is_file():
-            self.settings.data_dir = folder
-            self.save()
-            return True
-        if folder:
-            QMessageBox.warning(None, APP, tr('There is no resources.json in that folder.'))
+        if root and (root / database.REQUEST).is_file():
+            self._begin_prepare(root)
+            return False
+        self._set_status(tr('No database folder set'))
+        self._ask_for_database()
         return False
+
+    def _ask_for_database(self):
+        box = QMessageBox(QMessageBox.Icon.Information, APP, tr(
+            'Subtitles need the LocalizationPlus database (about 2.2 GB to download, 7 GB once prepared).\n\n'
+            '1. Download the four database ZIP files (Radio, Music, NPC, Police) from the download page.\n'
+            '2. Extract all of them into one folder, for example D:\\GameSub.\n'
+            '3. Choose that folder here. It is prepared automatically the first time (a few minutes).'))
+        choose = box.addButton(tr('Choose folder…'), QMessageBox.ButtonRole.AcceptRole)
+        page = box.addButton(tr('Open the download page'), QMessageBox.ButtonRole.ActionRole)
+        box.addButton(QMessageBox.StandardButton.Cancel)
+        box.setDefaultButton(choose)
+        while True:
+            box.exec()
+            if box.clickedButton() is page:
+                QDesktopServices.openUrl(QUrl(database.DOWNLOAD_PAGE))
+                continue
+            if box.clickedButton() is choose:
+                self.choose_data_dir()
+            return
+
+    def _begin_prepare(self, root: Path):
+        if database.low_space(root):
+            QMessageBox.warning(None, APP, tr('Preparing the database needs about 12 GB of free space on that '
+                                              'drive. Free some space if preparation fails.'))
+        job = self._prepare_job = database.PrepareJob(root)
+        job.output.connect(lambda line: self._set_status(tr('Preparing the database…') + '\n' + line))
+        job.finished.connect(self._prepare_finished)
+        self._set_status(tr('Preparing the database…'))
+        self._notify(tr('Preparing the database for first use. This takes a few minutes; subtitles start by '
+                        'themselves when it is done.'))
+        job.start()
+
+    def _prepare_finished(self, ok: bool, message: str):
+        job, self._prepare_job = self._prepare_job, None
+        if job:
+            job.deleteLater()
+        if ok:
+            self._notify(tr('The database is ready.'))
+            self.start()
+        else:
+            self._set_status(tr('Preparing the database failed: {error}', error=message or '?'))
+            self._notify(self.status, self._popup_menu, warning=True)
+
+    # -- updates -----------------------------------------------------------------------
+    def _check_for_update(self, manual=False):
+        if not manual and (not self.settings.check_updates
+                           or time.time() - self.settings.last_update_check < updates.CHECK_EVERY_S):
+            return
+        self.settings.last_update_check = time.time()
+        self.save()
+
+        def run():
+            self._update_results.put((manual, updates.newer_release()))
+        threading.Thread(target=run, daemon=True).start()
+
+    def _show_update(self, manual: bool, found):
+        if found:
+            self._update = found
+            self._notify(tr('GameSub Overlay {version} is available. Click here to open the download page.',
+                            version=found[0]), self._open_update_page)
+        elif manual:
+            self._notify(tr('You have the latest version ({version}).', version=__version__))
+
+    def _open_update_page(self):
+        QDesktopServices.openUrl(QUrl(self._update[1] if self._update else updates.RELEASES_PAGE))
 
     def start(self):
         self.stop()
@@ -218,6 +293,8 @@ class OverlayApp:
 
     def quit(self):
         self.timer.stop()
+        if self._prepare_job:
+            self._prepare_job.cancel()   # resumes from the verified files next time
         self.stop()
         self.save()
         self.tray.hide()
@@ -314,6 +391,10 @@ class OverlayApp:
 
     # -- hints -------------------------------------------------------------------------
     def _check_hints(self):
+        while not self._update_results.empty():
+            self._show_update(*self._update_results.get_nowait())
+        if self._prepare_job:
+            return
         now = time.monotonic()
         # 1. No game window: once a subtitle was recognised, or a minute after starting.
         if (not self._window_hint_done and self.settings.target_process != MONITOR and not self._target_hwnd
@@ -397,6 +478,7 @@ class OverlayApp:
         self.settings.ui_language = code
         self.save()
         i18n.set_language(self.ui_language)
+        i18n.install_qt_translations(self.app)
         if not self.settings.subtitle_language:
             self.restart()          # subtitles follow the interface language
         elif self.worker:
@@ -421,11 +503,14 @@ class OverlayApp:
 
     def choose_data_dir(self):
         folder = QFileDialog.getExistingDirectory(None, tr('Choose the GameSub database folder'), self.settings.data_dir)
-        if folder:
-            if not (Path(folder) / 'resources.json').is_file():
-                QMessageBox.warning(None, APP, tr('There is no resources.json in that folder.'))
-                return
-            self.set_and_restart(data_dir=folder)
+        if not folder:
+            return
+        root = database.find_root(Path(folder))
+        if root is None:
+            QMessageBox.warning(None, APP, tr('There is no GameSub database in that folder. Extract all four database '
+                                              'ZIP files into one folder and choose that folder.'))
+            return
+        self.set_and_restart(data_dir=str(root))
 
     def choose_layout(self):
         path, _ = QFileDialog.getOpenFileName(None, tr('Choose a HUD layout file'), '', 'hud-layout.json (*.json)')
@@ -564,6 +649,13 @@ class OverlayApp:
         m.addAction(tr('Open the settings folder'), lambda: self._open(settings_dir()))
         m.addAction(tr('Restart recognition'), self.restart)
         m.addSeparator()
+        if self._update:
+            m.addAction(tr('Download version {version}…', version=self._update[0]), self._open_update_page)
+        upd = m.addMenu(tr('Updates'))
+        self._check(upd, tr('Check for new versions automatically'), s.check_updates,
+                    lambda on: self.set_display(check_updates=on))
+        upd.addAction(tr('Check now'), lambda: self._check_for_update(manual=True))
+        upd.addAction(tr('Open the releases page'), self._open_update_page)
         m.addAction(tr('Quit (v{version})', version=__version__), self.quit)
 
     def _window_choices(self):

@@ -37,6 +37,22 @@ def main(argv=None):
     app = QApplication(sys.argv)
     app.setApplicationName('GameSub Overlay')
     app.setQuitOnLastWindowClosed(False)
+    if not (a.demo or a.replay):
+        # One overlay at a time: a second double-click only says where the first one is.
+        from PySide6.QtCore import QLockFile
+        from PySide6.QtWidgets import QMessageBox
+        from .config import settings_dir
+        from .i18n import set_language, system_language, tr
+        settings_dir().mkdir(parents=True, exist_ok=True)
+        lock = QLockFile(str(settings_dir() / 'instance.lock'))
+        lock.setStaleLockTime(0)
+        if not lock.tryLock(100):
+            set_language(settings.ui_language or system_language())
+            QMessageBox.information(None, 'GameSub Overlay', tr(
+                'GameSub Overlay is already running. Its icon is in the notification area at the bottom right '
+                '(click the arrow there if you do not see it).'))
+            return 0
+        # `lock` stays referenced until main() returns, i.e. while the app runs
     overlay = OverlayApp(app, settings, replay=a.replay, replay_start=a.start, loop=a.loop,
                          demo_mode=a.demo, settings_path=a.settings)
     if a.data:

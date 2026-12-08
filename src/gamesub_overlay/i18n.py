@@ -82,3 +82,24 @@ def tr(source: str, **values) -> str:
         except (KeyError, IndexError, ValueError):
             return source.format(**values)
     return text
+
+
+_QT_LOCALES = {'zh-Hans': 'zh_CN', 'zh-Hant': 'zh_TW'}
+_qt_translator = None
+
+
+def install_qt_translations(app, code: str | None = None):
+    """Translate Qt's own dialog buttons (OK, Cancel...) into the interface language when Qt ships it."""
+    global _qt_translator
+    from PySide6.QtCore import QLibraryInfo, QTranslator
+    if _qt_translator is not None:
+        app.removeTranslator(_qt_translator)
+        _qt_translator = None
+    code = code or _current
+    if code == 'en':
+        return
+    translator = QTranslator()
+    folder = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
+    if translator.load(f'qtbase_{_QT_LOCALES.get(code, code.replace("-", "_"))}', folder):
+        app.installTranslator(translator)
+        _qt_translator = translator

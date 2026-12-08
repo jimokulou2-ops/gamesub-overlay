@@ -57,6 +57,9 @@ class Settings:
     police_status_position: str = 'topLeft'
     reduced_motion: bool = False
     custom_layout: str = ''      # path to a hud-layout.json exported by the layout editor
+    # Updates: only a notification with a link to the release page, never an automatic download.
+    check_updates: bool = True
+    last_update_check: float = 0.0
 
     @classmethod
     def load(cls, path: Path | None = None) -> 'Settings':

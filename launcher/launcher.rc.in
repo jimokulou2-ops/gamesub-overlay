@@ -1,0 +1,30 @@
+#include <windows.h>
+
+1 ICON "@ICON_PATH@"
+1 RT_MANIFEST "@MANIFEST_PATH@"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION @V_MAJOR@,@V_MINOR@,@V_PATCH@,0
+PRODUCTVERSION @V_MAJOR@,@V_MINOR@,@V_PATCH@,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "GameSub Overlay contributors"
+      VALUE "FileDescription", "GameSub Overlay"
+      VALUE "FileVersion", "@APP_VERSION@"
+      VALUE "InternalName", "GameSubOverlay"
+      VALUE "LegalCopyright", "GPL-3.0-only"
+      VALUE "OriginalFilename", "GameSubOverlay.exe"
+      VALUE "ProductName", "GameSub Overlay"
+      VALUE "ProductVersion", "@APP_VERSION@"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END
