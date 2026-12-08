@@ -1,0 +1,103 @@
+source,translation
+Radio,電台
+Music,歌曲
+Pedestrians,路人
+Police,警頻
+Radio / podcasts,電台 / Podcast
+Song lyrics,歌曲歌詞
+Pedestrian NPCs (more CPU),路人 NPC（較耗 CPU）
+Police radio (more CPU and memory),警用頻道（較耗 CPU 與記憶體）
+"Choose the LocalizationPlus database folder (the GameSub folder that contains resources.json).
+The database has to be downloaded and prepared first, see the README.","請選擇 LocalizationPlus 資料庫資料夾（包含 resources.json 的 GameSub 資料夾）。
+資料庫需先下載並準備，見 README。"
+Choose the GameSub database folder,選擇 GameSub 資料庫資料夾
+Loading subtitle resources…,正在載入字幕資源…
+On: {names},已開：{names}
+Choose a HUD layout file,選擇 HUD 版面檔案
+Recognition libraries,辨識庫
+"Fast police scan (finds calls sooner, about 0.3 more CPU cores)",警頻快速檢索（更快發現，多約 0.3 核）
+Pedestrian mode,路人模式
+Record while testing,同時錄音（測試用）
+Language,語言
+Interface,介面
+Subtitles,字幕
+Subtitle display,字幕顯示
+Reduce motion,減少動畫
+Use a custom layout file…,使用自訂版面檔案…
+Subtitle timing: {offset} ms,字幕時差：{offset} ms
+Reset,歸零
+Overlay position,疊加位置
+Keep inside the 16:9 picture,限制在 16:9 畫面內
+Database folder…,資料庫資料夾…
+Open the recordings folder,開啟錄音資料夾
+Open the settings folder,開啟設定資料夾
+Restart recognition,重新啟動辨識
+Quit (v{version}),結束（v{version}）
+"Demo mode: sample subtitles, no recognition",展示模式：顯示範例字幕，不辨識聲音
+There is no resources.json in that folder.,該資料夾中沒有 resources.json。
+No database folder set,未設定資料庫資料夾
+All recognition libraries are turned off,所有辨識庫都已關閉
+off: {names},未開：{names}
+No {language} subtitles for {names}; showing the original English,{names} 沒有{language}字幕，顯示英文原文
+(recording),（錄音中）
+(replay finished),（回放結束）
+No window of {name} was found.,找不到 {name} 的視窗。
+"No game window was found, so subtitles cover the whole monitor.",找不到遊戲視窗，字幕暫時顯示在整個螢幕上。
+"No game sound detected on ""{current}"". Check that the game is not muted, or choose the device under Audio source.",「{current}」上沒有偵測到遊戲聲音。請確認遊戲沒有靜音，或在「音訊來源」中選擇裝置。
+Recording started: {path},開始錄音：{path}
+Recording saved: {path},錄音已儲存：{path}
+The layout file is not valid; the built-in layout is used.,版面檔案無效，已使用內建版面。
+Same as interface ({language}),跟隨介面（{language}）
+Text,文字
+Size,字級
+Dialogue position,對白位置
+Lyrics position,歌詞位置
+Police status card,警情卡
+Police radio position,警頻位置
+Stop using the custom layout,取消自訂版面
+Later by {ms} ms,延後 {ms} ms
+Earlier by {ms} ms,提前 {ms} ms
+(game window found),（已找到遊戲視窗）
+Monitor,螢幕
+Audio source,音訊來源
+Could not open the audio device: {error},無法開啟音訊：{error}
+Could not start the recognition backend: {error},無法啟動辨識後端：{error}
+Click here to choose the window to follow.,點此選擇要跟隨的視窗。
+Click here to switch to it.,點此切換過去。
+Completion (default),補全（預設）
+Precision (fewer false matches),精準（較少誤報）
+(original lines),（英文原文）
+Translation first,譯文優先
+Bilingual,雙語
+Original only,僅原文
+Small,小
+Medium,中
+Large,大
+Bottom,底部
+Above the bottom,底部偏上
+Top,頂部
+Right,右側
+Left,左側
+Show,顯示
+Hide,隱藏
+Top left,左上
+Bottom right,右下
+Above the minimap,小地圖上方
+Below the wanted stars,通緝星下方
+"No game sound on ""{current}"", but ""{other}"" is playing sound.",「{current}」上沒有遊戲聲音，但「{other}」正在發聲。
+Follow Windows ({language}),跟隨系統（{language}）
+"(not installed, shows English)",（未安裝，顯示英文）
+Whole monitor,整個螢幕
+Follow window: {name},跟隨視窗：{name}
+Automatic: follow the game window,自動：跟隨遊戲視窗
+Default output device,預設輸出裝置
+"{name} ({rate} Hz, {channels} ch)",{name}（{rate} Hz，{channels} 聲道）
+Could not read data from the recognition process,無法讀取辨識程序傳回的資料
+The recognition process exited ({code}),辨識程序結束（{code}）
+Subtitles: {detail},字幕：{detail}
+Could not send audio to the recognition process: {error},無法將音訊送入辨識程序：{error}
+Listening,監聽中
+No subtitle resources available,沒有可用的字幕資源
+(some resources are not ready),（部分資源未就緒）
+Timed out loading subtitle resources,字幕資源載入逾時
+The recognition process could not keep up with the audio; matching stopped,辨識程序未能及時處理音訊，已停止比對

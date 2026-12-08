@@ -11,9 +11,11 @@ from .capture import clock_us
 from .config import Settings
 
 KINDS = {'radio': 'radio', 'music': 'radio', 'podcast': 'podcast', 'police': 'police', 'npc': 'npc'}
+# backend source_kind -> recognition library it comes from
+LIBRARY_OF = {'radio': 'radio', 'podcast': 'radio', 'music': 'music', 'police': 'police', 'npc': 'npc'}
 
 
-def _load_custom_layout(path: str):
+def load_custom_layout(path: str):
     if not path:
         return None
     try:
@@ -37,7 +39,9 @@ def _load_custom_layout(path: str):
 class HudState:
     def __init__(self, settings: Settings):
         self.settings = settings
-        self.custom_layout = _load_custom_layout(settings.custom_layout)
+        self.custom_layout = load_custom_layout(settings.custom_layout)
+        # libraries whose lines have no translation in the chosen subtitle language: show the original
+        self.original_only: set[str] = set()
         self.clear()
 
     # -- state ---------------------------------------------------------------------
@@ -79,6 +83,17 @@ class HudState:
             self._changed()
 
     # -- events --------------------------------------------------------------------
+    @property
+    def force_original(self) -> bool:
+        return self.original_only >= {'radio', 'music', 'npc', 'police'}
+
+    @force_original.setter
+    def force_original(self, value: bool):
+        self.original_only = {'radio', 'music', 'npc', 'police'} if value else set()
+
+    def _strip(self, source_kind: str) -> bool:
+        return LIBRARY_OF.get(source_kind, source_kind) in self.original_only
+
     def apply(self, event: dict):
         kind = event.get('event')
         now = clock_us()
@@ -108,13 +123,15 @@ class HudState:
         if not song.get('audio_id') or not song.get('title') or until <= now or current < -1 or len(rows) > 3:
             return self._clear_music()
         cues, found = [], current == -1
+        strip = 'music' in self.original_only
         for cue in rows:
             index, start, end = cue.get('index', -1), cue.get('start_seconds', -1), cue.get('end_seconds', -1)
             if index < 0 or start < 0 or end <= start:
                 return self._clear_music()
             found |= index == current
             cues.append(dict(index=index, startSeconds=start, endSeconds=end,
-                             original=cue.get('original', ''), translation=cue.get('translation', '')))
+                             original=cue.get('original', ''),
+                             translation='' if strip else cue.get('translation', '')))
         if not found:
             return self._clear_music()
         value = dict(visible=True, audioId=song['audio_id'], title=song['title'], artist=song.get('artist', ''),
@@ -130,6 +147,8 @@ class HudState:
         if event.get('reason') in ('gap', 'stale_pcm'):
             self.keep_caption = self.caption_expires_us != 0
         original, translation = event.get('source', ''), event.get('translation', '')
+        if self._strip(event.get('source_kind', '')):
+            translation = ''
         until = int(event.get('valid_until_us') or 0)
         if not original and not translation:
             if not self.keep_caption:
@@ -141,6 +160,8 @@ class HudState:
         for ch in entries:
             end = int(ch.get('valid_until_us') or 0)
             src, tr = ch.get('source_text', ''), ch.get('translated_text', '')
+            if self._strip(ch.get('source_kind', '') or event.get('source_kind', '')):
+                tr = ''
             if end <= now or not (src or tr):
                 continue
             ends.append(end)

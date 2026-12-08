@@ -1,0 +1,103 @@
+source,translation
+Radio,电台
+Music,歌曲
+Pedestrians,路人
+Police,警频
+Radio / podcasts,电台 / 播客
+Song lyrics,歌曲歌词
+Pedestrian NPCs (more CPU),路人 NPC（较耗 CPU）
+Police radio (more CPU and memory),警用频道（较耗 CPU 和内存）
+"Choose the LocalizationPlus database folder (the GameSub folder that contains resources.json).
+The database has to be downloaded and prepared first, see the README.","请选择 LocalizationPlus 数据库目录（包含 resources.json 的 GameSub 文件夹）。
+数据库需先下载并准备，见 README。"
+Choose the GameSub database folder,选择 GameSub 数据库目录
+Loading subtitle resources…,正在加载字幕资源…
+On: {names},已开：{names}
+Choose a HUD layout file,选择 HUD 布局文件
+Recognition libraries,识别库
+"Fast police scan (finds calls sooner, about 0.3 more CPU cores)",警频快速检索（更快发现，多约 0.3 核）
+Pedestrian mode,路人模式
+Record while testing,同时录音（测试用）
+Language,语言
+Interface,界面
+Subtitles,字幕
+Subtitle display,字幕显示
+Reduce motion,减少动画
+Use a custom layout file…,使用自定义布局文件…
+Subtitle timing: {offset} ms,字幕时差：{offset} ms
+Reset,归零
+Overlay position,叠加位置
+Keep inside the 16:9 picture,限制在 16:9 画面内
+Database folder…,数据库目录…
+Open the recordings folder,打开录音文件夹
+Open the settings folder,打开设置文件夹
+Restart recognition,重新启动识别
+Quit (v{version}),退出（v{version}）
+"Demo mode: sample subtitles, no recognition",演示模式：显示示例字幕，不识别声音
+There is no resources.json in that folder.,该目录下没有 resources.json。
+No database folder set,未设置数据库目录
+All recognition libraries are turned off,所有识别库都已关闭
+off: {names},未开：{names}
+No {language} subtitles for {names}; showing the original English,{names} 没有{language}字幕，显示英文原文
+(recording),（录音中）
+(replay finished),（回放结束）
+No window of {name} was found.,没有找到 {name} 的窗口。
+"No game window was found, so subtitles cover the whole monitor.",没有找到游戏窗口，字幕暂时显示在整个显示器上。
+"No game sound detected on ""{current}"". Check that the game is not muted, or choose the device under Audio source.",“{current}”上没有检测到游戏声音。请确认游戏没有静音，或在“音频来源”中选择设备。
+Recording started: {path},开始录音：{path}
+Recording saved: {path},录音已保存：{path}
+The layout file is not valid; the built-in layout is used.,布局文件无效，已使用内置布局。
+Same as interface ({language}),跟随界面（{language}）
+Text,文字
+Size,字号
+Dialogue position,对白位置
+Lyrics position,歌词位置
+Police status card,警情卡
+Police radio position,警频位置
+Stop using the custom layout,取消自定义布局
+Later by {ms} ms,延后 {ms} ms
+Earlier by {ms} ms,提前 {ms} ms
+(game window found),（已找到游戏窗口）
+Monitor,显示器
+Audio source,音频来源
+Could not open the audio device: {error},无法打开音频：{error}
+Could not start the recognition backend: {error},无法启动识别后端：{error}
+Click here to choose the window to follow.,点此选择要跟随的窗口。
+Click here to switch to it.,点此切换过去。
+Completion (default),补全（默认）
+Precision (fewer false matches),精准（更少误报）
+(original lines),（英文原文）
+Translation first,译文优先
+Bilingual,双语
+Original only,仅原文
+Small,小
+Medium,中
+Large,大
+Bottom,底部
+Above the bottom,底部偏上
+Top,顶部
+Right,右侧
+Left,左侧
+Show,显示
+Hide,隐藏
+Top left,左上
+Bottom right,右下
+Above the minimap,小地图上方
+Below the wanted stars,通缉星下方
+"No game sound on ""{current}"", but ""{other}"" is playing sound.",“{current}”上没有游戏声音，但“{other}”正在出声。
+Follow Windows ({language}),跟随系统（{language}）
+"(not installed, shows English)",（未安装，显示英文）
+Whole monitor,整个显示器
+Follow window: {name},跟随窗口：{name}
+Automatic: follow the game window,自动：跟随游戏窗口
+Default output device,默认输出设备
+"{name} ({rate} Hz, {channels} ch)",{name}（{rate} Hz，{channels} 声道）
+Could not read data from the recognition process,无法读取识别进程返回的数据
+The recognition process exited ({code}),识别进程退出（{code}）
+Subtitles: {detail},字幕：{detail}
+Could not send audio to the recognition process: {error},无法将音频送入识别进程：{error}
+Listening,监听中
+No subtitle resources available,没有可用的字幕资源
+(some resources are not ready),（部分资源未就绪）
+Timed out loading subtitle resources,字幕资源加载超时
+The recognition process could not keep up with the audio; matching stopped,识别进程未能及时处理音频，已停止匹配

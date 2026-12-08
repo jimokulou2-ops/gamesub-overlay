@@ -28,7 +28,8 @@ def settings_dir() -> Path:
 class Settings:
     # GameSub resource folder containing resources.json (prepared database)
     data_dir: str = ''
-    language: str = 'zh-Hans'
+    ui_language: str = ''        # '' = follow the Windows display language
+    subtitle_language: str = ''  # '' = same as the interface language
     # Recognition libraries. Defaults keep CPU low: radio + music only (see docs/BENCHMARK.md).
     libraries: dict = field(default_factory=lambda: dict(radio=True, music=True, npc=False, police=False))
     police_fast_scan: bool = False
@@ -80,17 +81,22 @@ class Settings:
         return Path(self.data_dir) / 'resources.json'
 
 
-def write_enabled_manifest(settings: Settings) -> Path:
+def write_enabled_manifest(settings: Settings, subtitle_pack: dict | None = None) -> Path:
     """Write a copy of the upstream manifest with only the chosen libraries enabled.
 
-    It sits next to the original so relative paths keep working; the backend
-    hot-reloads it when it changes, so toggling a library needs no restart.
+    It sits next to the original so relative paths keep working. When a community
+    subtitle pack is given, its databases replace the upstream subtitles of the
+    libraries it covers (see languagepacks.py).
     """
     source = settings.manifest()
     doc = json.loads(source.read_text('utf-8'))
     enabled_ids = {rid for lib, on in settings.libraries.items() if on for rid in LIBRARY_RESOURCES[lib]}
+    by_resource = {entry['resource_id']: entry for entry in (subtitle_pack or {}).values()}
     for row in doc.get('resources', []):
         row['enabled'] = row.get('id') in enabled_ids and row.get('enabled', True)
+        entry = by_resource.get(row.get('id'))
+        if entry is not None:
+            row['subtitles'] = Path(os.path.relpath(entry['path'], source.parent)).as_posix()
     target = source.with_name('.overlay-resources.json')
     text = json.dumps(doc, ensure_ascii=False, indent=2) + '\n'
     try:

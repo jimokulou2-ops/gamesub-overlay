@@ -19,6 +19,7 @@ import time
 from . import paths
 from .capture import Block, clock_us
 from .config import Settings, write_enabled_manifest
+from .i18n import tr
 
 HEADER = struct.Struct('<IIQqII')
 MAGIC = 0x52534156
@@ -42,11 +43,11 @@ def frame(kind: int, epoch: int, playout_us: int = 0, payload: bytes = b'') -> b
 class Worker:
     """One backend process bound to one audio source. Events are read with poll_events()."""
 
-    def __init__(self, settings: Settings, source):
+    def __init__(self, settings: Settings, source, language: str = 'zh-Hans', subtitle_pack: dict | None = None):
         self.settings = settings
         self.source = source
         self.events: queue.Queue[dict] = queue.Queue()
-        self.status = '正在加载字幕资源…'
+        self.status = tr('Loading subtitle resources…')
         self.error = ''
         self.ready = False
         self.startup_s = None
@@ -63,7 +64,7 @@ class Worker:
         self._stderr_tail = b''
         self._started = time.monotonic()
 
-        manifest = write_enabled_manifest(settings)
+        manifest = write_enabled_manifest(settings, subtitle_pack)
         env = dict(os.environ)
         env['PYTHONPATH'] = str(paths.BACKEND)
         env['PYTHONIOENCODING'] = 'utf-8'
@@ -81,7 +82,7 @@ class Worker:
         python, extra_env = paths.background_python()
         env.update(extra_env)
         cmd = [python, '-X', 'utf8', '-u', '-m', 'gamesub', '--resources', str(manifest),
-               '--language', settings.language, 'veyra-worker']
+               '--language', language, 'veyra-worker']
         flags = CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS if sys.platform == 'win32' else 0
         self.proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                      cwd=str(manifest.parent), env=env, creationflags=flags, bufsize=0)
@@ -180,7 +181,7 @@ class Worker:
                     while not self.ready and not self._stop.is_set():
                         self._lock.wait(.1)
                         if time.monotonic() - self._started > STARTUP_TIMEOUT_S:
-                            self._fail('字幕资源加载超时')
+                            self._fail(tr('Timed out loading subtitle resources'))
                 if self._stop.is_set():
                     return
                 try:
@@ -201,7 +202,7 @@ class Worker:
                     deadline = time.monotonic() + CREDIT_TIMEOUT_S
                     while self._in_flight + len(payload) > self._credit_limit() and not self._stop.is_set():
                         if time.monotonic() > deadline:
-                            self._fail('字幕进程未能及时处理音频，已停止匹配')
+                            self._fail(tr('The recognition process could not keep up with the audio; matching stopped'))
                             return
                         self._lock.wait(.05)
                     if self._stop.is_set():
@@ -221,7 +222,7 @@ class Worker:
                 self._write(b''.join(out))
         except (OSError, ValueError) as exc:
             if not self._stop.is_set():
-                self._fail(f'无法将音频送入字幕进程：{exc}')
+                self._fail(tr('Could not send audio to the recognition process: {error}', error=exc))
 
     def _read_stderr(self):
         for chunk in iter(lambda: self.proc.stderr.read(4096), b''):
@@ -237,11 +238,11 @@ class Worker:
                     if line.strip():
                         self._handle(json.loads(line))
         except ValueError:
-            self._fail('无法读取字幕进程返回的数据')
+            self._fail(tr('Could not read data from the recognition process'))
         code = self.proc.wait()
         if not self._stop.is_set():
             tail = self._stderr_tail.decode('utf-8', 'replace').strip().splitlines()[-3:]
-            self._fail(f'字幕进程退出（{code}）' + ('：' + ' '.join(tail) if tail else ''))
+            self._fail(tr('The recognition process exited ({code})', code=code) + (': ' + ' '.join(tail) if tail else ''))
 
     def _handle(self, event: dict):
         kind = event.get('event')
@@ -261,13 +262,15 @@ class Worker:
         elif kind == 'error':
             issues = event.get('issues') or []
             detail = '；'.join(f"{i.get('channel')}: {i.get('message') or i.get('part')}" for i in issues)
-            self._fail('字幕：' + (detail or str(event.get('message', ''))[:240]))
+            self._fail(tr('Subtitles: {detail}', detail=detail or str(event.get('message', ''))[:240]))
             return
         elif kind == 'resource_status':
             loading, loaded = event.get('loading', 0), event.get('loaded', 0)
             issues = event.get('issues') or []
-            self.status = ('正在加载字幕资源…' if loading else '监听中' if loaded else '没有可用的字幕资源') + \
-                ('（部分资源未就绪）' if issues else '')
+            self.status = (tr('Loading subtitle resources…') if loading else tr('Listening') if loaded
+                           else tr('No subtitle resources available'))
+            if issues:
+                self.status += ' ' + tr('(some resources are not ready)')
         elif kind in ('caption', 'music', 'police'):
             # Ignore results from an older epoch, offset or NPC policy.
             s = self.settings

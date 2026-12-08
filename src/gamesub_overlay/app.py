@@ -2,19 +2,35 @@
 
 from datetime import datetime
 from pathlib import Path
+import queue
+import threading
+import time
 
 from PySide6.QtCore import QTimer, QUrl
-from PySide6.QtGui import QAction, QActionGroup, QDesktopServices, QGuiApplication, QIcon, QPainter, QPixmap, QColor, QFont
+from PySide6.QtGui import (QAction, QActionGroup, QColor, QCursor, QDesktopServices, QFont, QGuiApplication,
+                           QIcon, QPainter, QPixmap)
 from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox, QSystemTrayIcon
 
-from . import __version__, demo, overlay
-from .capture import FileSource, LoopbackSource, list_loopback_devices
+from . import __version__, demo, i18n, overlay
+from .capture import FileSource, LoopbackSource, SOUND_THRESHOLD, list_loopback_devices, probe_devices
 from .config import LIBRARIES, MONITOR, Settings, any_library_enabled, settings_dir
-from .hudstate import HudState
+from .hudstate import HudState, load_custom_layout
+from .i18n import tr
+from .languagepacks import installed_pack
 from .worker import Worker
 
-SHORT_NAMES = dict(radio='电台', music='歌曲', npc='路人', police='警频')
-LIBRARY_NAMES = dict(radio='电台 / 播客', music='歌曲歌词', npc='路人 NPC（较耗 CPU）', police='警用频道（较耗 CPU 和内存）')
+APP = 'GameSub Overlay'
+WINDOW_HINT_AFTER_S = 60      # no game window this long after starting -> suggest choosing one
+AUDIO_HINT_AFTER_S = 20       # game window present but silence this long -> look for the right device
+
+
+def _short_names():
+    return dict(radio=tr('Radio'), music=tr('Music'), npc=tr('Pedestrians'), police=tr('Police'))
+
+
+def _library_names():
+    return dict(radio=tr('Radio / podcasts'), music=tr('Song lyrics'),
+                npc=tr('Pedestrian NPCs (more CPU)'), police=tr('Police radio (more CPU and memory)'))
 
 
 def _icon() -> QIcon:
@@ -26,8 +42,8 @@ def _icon() -> QIcon:
     p.setPen(QColor(0, 0, 0, 0))
     p.drawRoundedRect(4, 4, 56, 56, 12, 12)
     p.setPen(QColor('white'))
-    p.setFont(QFont('Microsoft YaHei', 26, QFont.Weight.Bold))
-    p.drawText(pix.rect(), 0x84, '字')  # AlignCenter
+    p.setFont(QFont('Segoe UI', 30, QFont.Weight.Bold))
+    p.drawText(pix.rect(), 0x84, 'Aa')  # AlignCenter
     p.end()
     return QIcon(pix)
 
@@ -45,22 +61,33 @@ class OverlayApp:
         self.source = None
         self.worker: Worker | None = None
         self.status = ''
+        i18n.set_language(self.ui_language)
         self.state = HudState(settings)
         self.window = overlay.HudWindow()
         self._pushed_revision = -1
         self._last_police_push = 0
         self._target_hwnd = None
         self._demo_index = 0
+        # first-run hints: shown at most once per session
+        self._started_at = time.monotonic()
+        self._window_seen_at = None
+        self._got_result = False
+        self._window_hint_done = False
+        self._audio_hint_done = False
+        self._probe_results: queue.Queue = queue.Queue()
+        self._message_action = None
 
         self.tray = QSystemTrayIcon(_icon())
-        self.tray.setToolTip('GameSub Overlay')
+        self.tray.setToolTip(APP)
         self.menu = QMenu()
         self.tray.setContextMenu(self.menu)
         self.menu.aboutToShow.connect(self._build_menu)
+        self.tray.messageClicked.connect(self._on_message_clicked)
         self.tray.show()
 
         self.timer = QTimer(interval=33, timeout=self._tick)
         self.geometry_timer = QTimer(interval=250, timeout=self._update_geometry)
+        self.hint_timer = QTimer(interval=1000, timeout=self._check_hints)
         self._update_geometry()
         self.window.show_overlay()
         self.timer.start()
@@ -69,9 +96,39 @@ class OverlayApp:
             self.demo_timer = QTimer(interval=4000, timeout=self._next_demo)
             self.demo_timer.start()
             self._next_demo()
-            self._set_status('演示模式：显示示例字幕，不识别声音')
+            self._set_status(tr('Demo mode: sample subtitles, no recognition'))
         else:
+            self.hint_timer.start()
             self.start()
+
+    # -- languages ---------------------------------------------------------------------
+    @property
+    def ui_language(self) -> str:
+        return self.settings.ui_language or i18n.system_language()
+
+    @property
+    def subtitle_language(self) -> str:
+        return self.settings.subtitle_language or self.ui_language
+
+    @property
+    def subtitle_pack(self):
+        """Installed community subtitle pack for the subtitle language, if any (not for Chinese)."""
+        lang = self.subtitle_language
+        if lang in ('zh-Hans', 'zh-Hant', 'en') or not self.settings.data_dir:
+            return None
+        return installed_pack(Path(self.settings.data_dir), lang)
+
+    def _apply_subtitle_language(self):
+        """Libraries without a translation in the subtitle language show their original English lines."""
+        lang = self.subtitle_language
+        if lang in ('zh-Hans', 'zh-Hant'):
+            self.state.original_only = set()
+        elif lang == 'en':
+            self.state.force_original = True
+        else:
+            covered = set(self.subtitle_pack or {})
+            self.state.original_only = set(LIBRARIES) - covered
+        self.state.revision += 1
 
     # -- lifecycle ---------------------------------------------------------------------
     def save(self):
@@ -79,30 +136,46 @@ class OverlayApp:
 
     def _set_status(self, text: str):
         self.status = text
-        self.tray.setToolTip(f'GameSub Overlay\n{text}'[:127])
+        self.tray.setToolTip(f'{APP}\n{text}'[:127])
+
+    def _notify(self, text: str, action=None, warning=False):
+        """Tray balloon; `action` runs when the user clicks it."""
+        self._message_action = action
+        icon = QSystemTrayIcon.MessageIcon.Warning if warning else QSystemTrayIcon.MessageIcon.Information
+        self.tray.showMessage(APP, text, icon, 15000)
+
+    def _on_message_clicked(self):
+        action, self._message_action = self._message_action, None
+        if action:
+            action()
+
+    def _popup_menu(self):
+        self._build_menu()
+        self.menu.popup(QCursor.pos())
 
     def ensure_data_dir(self) -> bool:
         if self.settings.data_dir and self.settings.manifest().is_file():
             return True
-        QMessageBox.information(None, 'GameSub Overlay',
-                                '请选择 LocalizationPlus 数据库目录（包含 resources.json 的 GameSub 文件夹）。\n'
-                                '数据库需先下载并准备，见 README。')
-        folder = QFileDialog.getExistingDirectory(None, '选择 GameSub 数据库目录')
+        QMessageBox.information(None, APP, tr('Choose the LocalizationPlus database folder (the GameSub folder that '
+                                              'contains resources.json).\nThe database has to be downloaded and '
+                                              'prepared first, see the README.'))
+        folder = QFileDialog.getExistingDirectory(None, tr('Choose the GameSub database folder'))
         if folder and (Path(folder) / 'resources.json').is_file():
             self.settings.data_dir = folder
             self.save()
             return True
         if folder:
-            QMessageBox.warning(None, 'GameSub Overlay', '该目录下没有 resources.json。')
+            QMessageBox.warning(None, APP, tr('There is no resources.json in that folder.'))
         return False
 
     def start(self):
         self.stop()
+        self._apply_subtitle_language()
         if not self.ensure_data_dir():
-            self._set_status('未设置数据库目录')
+            self._set_status(tr('No database folder set'))
             return
         if not any_library_enabled(self.settings):
-            self._set_status('所有识别库都已关闭')
+            self._set_status(tr('All recognition libraries are turned off'))
             return
         try:
             if self.replay:
@@ -110,18 +183,20 @@ class OverlayApp:
             else:
                 self.source = LoopbackSource(self.settings.device)
         except Exception as exc:  # device missing, unsupported format...
-            self._set_status(f'无法打开音频：{exc}')
-            self.tray.showMessage('GameSub Overlay', self.status)
+            self._set_status(tr('Could not open the audio device: {error}', error=exc))
+            self._notify(self.status, self._popup_menu, warning=True)
             return
+        lang = self.subtitle_language
         try:
-            self.worker = Worker(self.settings, self.source)
+            self.worker = Worker(self.settings, self.source, 'zh-Hant' if lang == 'zh-Hant' else 'zh-Hans',
+                                 subtitle_pack=self.subtitle_pack)
         except Exception as exc:
-            self._set_status(f'无法启动识别后端：{exc}')
-            self.tray.showMessage('GameSub Overlay', self.status)
+            self._set_status(tr('Could not start the recognition backend: {error}', error=exc))
+            self._notify(self.status, warning=True)
             self.source.close()
             self.source = None
             return
-        self._set_status(f'正在加载字幕资源…（{self.source.name}）')
+        self._set_status(tr('Loading subtitle resources…'))
 
     def stop(self):
         if self.worker:
@@ -153,24 +228,18 @@ class OverlayApp:
                 kind = event.get('event')
                 if kind == '_failed':
                     self._set_status(event['message'])
-                    self.tray.showMessage('GameSub Overlay', event['message'], QSystemTrayIcon.MessageIcon.Warning)
+                    self._notify(event['message'], warning=True)
                     self.stop()
                     break
                 if kind == '_gap':
                     self.state.on_gap()
                 else:
+                    if kind in ('caption', 'music') and (event.get('source') or event.get('translation')
+                                                         or (event.get('music') or {}).get('audio_id')):
+                        self._got_result = True
                     self.state.apply(event)
             if self.worker is not None:
-                status = w.status
-                on = [SHORT_NAMES[n] for n in LIBRARIES if self.settings.libraries.get(n)]
-                off = [SHORT_NAMES[n] for n in LIBRARIES if not self.settings.libraries.get(n)]
-                status += '\n已开：' + '、'.join(on) + ('；未开：' + '、'.join(off) if off else '')
-                if self.source and self.source.recording:
-                    status += '（录音中）'
-                if isinstance(self.source, FileSource) and self.source.finished:
-                    status += '（回放结束）'
-                if status != self.status:
-                    self._set_status(status)
+                self._set_status(self._status_text(w))
         if not self.demo_mode:
             self.state.expire()
         police_tick = self.state.has_police and (self._ms() - self._last_police_push >= 250)
@@ -179,10 +248,27 @@ class OverlayApp:
             self._last_police_push = self._ms()
             self.window.set_state(self.state.snapshot(self.window.devicePixelRatio()))
 
+    def _status_text(self, w) -> str:
+        names = _short_names()
+        on = [names[n] for n in LIBRARIES if self.settings.libraries.get(n)]
+        off = [names[n] for n in LIBRARIES if not self.settings.libraries.get(n)]
+        status = w.status + '\n' + tr('On: {names}', names=', '.join(on))
+        if off:
+            status += '; ' + tr('off: {names}', names=', '.join(off))
+        if self.subtitle_language not in ('en', 'zh-Hans', 'zh-Hant') and self.state.original_only:
+            missing = [names[n] for n in LIBRARIES if n in self.state.original_only]
+            status += '\n' + tr('No {language} subtitles for {names}; showing the original English',
+                                language=i18n.LANGUAGES.get(self.subtitle_language, self.subtitle_language),
+                                names=', '.join(missing))
+        if self.source and self.source.recording:
+            status += ' ' + tr('(recording)')
+        if isinstance(self.source, FileSource) and self.source.finished:
+            status += ' ' + tr('(replay finished)')
+        return status
+
     @staticmethod
     def _ms():
-        from time import monotonic
-        return monotonic() * 1000
+        return time.monotonic() * 1000
 
     def _update_geometry(self):
         s = self.settings
@@ -194,12 +280,16 @@ class OverlayApp:
             if hwnd is None or not overlay.user32 or not overlay.user32.IsWindow(hwnd) or overlay.is_minimized(hwnd):
                 hwnd = self._target_hwnd = overlay.find_window(patterns)
             if hwnd:
+                if self._window_seen_at is None:
+                    self._window_seen_at = time.monotonic()
                 if overlay.is_minimized(hwnd):
                     hidden = True
                 else:
                     phys = overlay.client_rect(hwnd)
                     if phys is not None:
                         rect = overlay.physical_to_logical(phys)
+            else:
+                self._window_seen_at = None
         if hidden:
             if self.window.isVisible():
                 self.window.hide()
@@ -215,10 +305,46 @@ class OverlayApp:
 
     @property
     def following(self) -> str:
-        """Description of what the overlay currently covers, for the menu."""
         if self._target_hwnd and self.settings.target_process != MONITOR:
             return 'game'
         return 'monitor'
+
+    # -- hints -------------------------------------------------------------------------
+    def _check_hints(self):
+        now = time.monotonic()
+        # 1. No game window: once a subtitle was recognised, or a minute after starting.
+        if (not self._window_hint_done and self.settings.target_process != MONITOR and not self._target_hwnd
+                and self.worker is not None and (self._got_result or now - self._started_at > WINDOW_HINT_AFTER_S)):
+            self._window_hint_done = True
+            name = self.settings.target_process
+            text = (tr('No window of {name} was found.', name=name) if name
+                    else tr('No game window was found, so subtitles cover the whole monitor.'))
+            self._notify(text + '\n' + tr('Click here to choose the window to follow.'), self._popup_menu)
+        # 2. Game window present but the chosen device has been silent since recognition started.
+        #    Once any sound was heard the check stops, so pause menus and quiet scenes never trigger it.
+        src, w = self.source, self.worker
+        if (not self._audio_hint_done and isinstance(src, LoopbackSource) and w is not None and w.ready
+                and self._window_seen_at is not None and not src.heard_sound
+                and now - max(self._window_seen_at, self._started_at + (w.startup_s or 0)) > AUDIO_HINT_AFTER_S):
+            self._audio_hint_done = True
+            current = src.index
+            threading.Thread(target=lambda: self._probe_results.put((current, probe_devices(1.5))),
+                             name='probe-devices', daemon=True).start()
+        try:
+            current, results = self._probe_results.get_nowait()
+        except queue.Empty:
+            return
+        if self.source is None or self.source.heard_sound:
+            return
+        loud = [r for r in results if r[2] > SOUND_THRESHOLD and r[0] != current]
+        if loud:
+            index, name, _ = loud[0]
+            self._notify(tr('No game sound on "{current}", but "{other}" is playing sound.',
+                            current=self.source.name, other=name) + '\n' + tr('Click here to switch to it.'),
+                         lambda: self.set_and_restart(device=index))
+        else:
+            self._notify(tr('No game sound detected on "{current}". Check that the game is not muted, '
+                            'or choose the device under Audio source.', current=self.source.name), self._popup_menu)
 
     def _next_demo(self):
         kind = demo.DEMO_KINDS[self._demo_index % len(demo.DEMO_KINDS)]
@@ -235,19 +361,22 @@ class OverlayApp:
         self.save()
         self.restart()
 
+    def record_dir(self) -> Path:
+        return Path(self.settings.record_dir or (Path.home() / 'Music' / 'GameSubOverlay'))
+
     def toggle_recording(self, on: bool):
         if not self.source:
             return
         if on:
-            folder = Path(self.settings.record_dir or (Path.home() / 'Music' / 'GameSubOverlay'))
+            folder = self.record_dir()
             folder.mkdir(parents=True, exist_ok=True)
             path = folder / f"gameplay-{datetime.now():%Y%m%d-%H%M%S}.wav"
             self.source.start_recording(path)
-            self.tray.showMessage('GameSub Overlay', f'开始录音：{path}')
             self._record_path = path
+            self._notify(tr('Recording started: {path}', path=path))
         else:
             self.source.stop_recording()
-            self.tray.showMessage('GameSub Overlay', f'录音已保存：{getattr(self, "_record_path", "")}')
+            self._notify(tr('Recording saved: {path}', path=getattr(self, '_record_path', '')))
 
     def set_and_restart(self, **values):
         for k, v in values.items():
@@ -260,6 +389,18 @@ class OverlayApp:
             setattr(self.settings, k, v)
         self.save()
         self.state.revision += 1
+
+    def set_ui_language(self, code: str):
+        self.settings.ui_language = code
+        self.save()
+        i18n.set_language(self.ui_language)
+        if not self.settings.subtitle_language:
+            self.restart()          # subtitles follow the interface language
+        elif self.worker:
+            self._set_status(self._status_text(self.worker))
+
+    def set_subtitle_language(self, code: str):
+        self.set_and_restart(subtitle_language=code)
 
     def set_offset(self, value: int):
         self.settings.offset_ms = max(-5000, min(5000, value))
@@ -276,22 +417,27 @@ class OverlayApp:
         self.save()
 
     def choose_data_dir(self):
-        folder = QFileDialog.getExistingDirectory(None, '选择 GameSub 数据库目录', self.settings.data_dir)
+        folder = QFileDialog.getExistingDirectory(None, tr('Choose the GameSub database folder'), self.settings.data_dir)
         if folder:
             if not (Path(folder) / 'resources.json').is_file():
-                QMessageBox.warning(None, 'GameSub Overlay', '该目录下没有 resources.json。')
+                QMessageBox.warning(None, APP, tr('There is no resources.json in that folder.'))
                 return
             self.set_and_restart(data_dir=folder)
 
     def choose_layout(self):
-        path, _ = QFileDialog.getOpenFileName(None, '选择 HUD 布局文件', '', 'hud-layout.json (*.json)')
+        path, _ = QFileDialog.getOpenFileName(None, tr('Choose a HUD layout file'), '', 'hud-layout.json (*.json)')
         self.settings.custom_layout = path or ''
         self.save()
-        from .hudstate import _load_custom_layout
-        self.state.custom_layout = _load_custom_layout(self.settings.custom_layout)
+        self.state.custom_layout = load_custom_layout(self.settings.custom_layout)
         self.state.revision += 1
         if path and self.state.custom_layout is None:
-            QMessageBox.warning(None, 'GameSub Overlay', '布局文件无效，已使用内置布局。')
+            QMessageBox.warning(None, APP, tr('The layout file is not valid; the built-in layout is used.'))
+
+    def choose_layout_clear(self):
+        self.settings.custom_layout = ''
+        self.save()
+        self.state.custom_layout = None
+        self.state.revision += 1
 
     # -- menu ------------------------------------------------------------------------------
     def _check(self, menu, text, checked, slot, enabled=True):
@@ -300,10 +446,10 @@ class OverlayApp:
         menu.addAction(action)
         return action
 
-    def _radio_group(self, menu, options, current, slot):
+    def _radio_group(self, menu, options, current, slot, enabled=True):
         group = QActionGroup(menu)
         for value, text in options:
-            action = QAction(text, menu, checkable=True, checked=value == current)
+            action = QAction(text, menu, checkable=True, checked=value == current, enabled=enabled)
             action.triggered.connect(lambda _=False, v=value: slot(v))
             group.addAction(action)
             menu.addAction(action)
@@ -311,87 +457,109 @@ class OverlayApp:
     def _build_menu(self):
         m, s = self.menu, self.settings
         m.clear()
-        m.addAction(QAction(self.status or 'GameSub Overlay', m, enabled=False))
+        for line in (self.status or APP).splitlines():
+            m.addAction(QAction(line, m, enabled=False))
         m.addSeparator()
 
-        libs = m.addMenu('识别库')
+        libs = m.addMenu(tr('Recognition libraries'))
+        names = _library_names()
         for name in LIBRARIES:
-            self._check(libs, LIBRARY_NAMES[name], s.libraries.get(name, False),
+            self._check(libs, names[name], s.libraries.get(name, False),
                         lambda on, n=name: self.toggle_library(n, on), enabled=not self.demo_mode)
         libs.addSeparator()
-        self._check(libs, '警频快速检索（更快发现，多约 0.3 核）', s.police_fast_scan,
+        self._check(libs, tr('Fast police scan (finds calls sooner, about 0.3 more CPU cores)'), s.police_fast_scan,
                     lambda on: self.set_and_restart(police_fast_scan=on))
-        npc = libs.addMenu('路人模式')
-        self._radio_group(npc, [(1, '补全（默认）'), (0, '精准（更少误报）')], s.npc_mode, self.set_npc_mode)
+        npc = libs.addMenu(tr('Pedestrian mode'))
+        self._radio_group(npc, [(1, tr('Completion (default)')), (0, tr('Precision (fewer false matches)'))],
+                          s.npc_mode, self.set_npc_mode)
 
-        rec = self._check(m, '同时录音（测试用）', bool(self.source and self.source.recording),
-                          self.toggle_recording, enabled=self.source is not None)
-        rec.setToolTip('把识别用的声音同时保存为 WAV，便于回放复现问题')
+        self._check(m, tr('Record while testing'), bool(self.source and self.source.recording),
+                    self.toggle_recording, enabled=self.source is not None)
 
-        disp = m.addMenu('字幕显示')
-        self._radio_group(disp.addMenu('语言'), [(0, '中文优先'), (2, '中英双语'), (1, '仅原文')],
-                          s.display_mode, lambda v: self.set_display(display_mode=v))
-        self._radio_group(disp.addMenu('字号'), [(0, '小'), (1, '中'), (2, '大')], s.size,
+        lang = m.addMenu(tr('Language'))
+        system = i18n.LANGUAGES.get(i18n.system_language(), 'English')
+        ui = lang.addMenu(tr('Interface'))
+        self._radio_group(ui, [('', tr('Follow Windows ({language})', language=system))] +
+                          list(i18n.LANGUAGES.items()), s.ui_language, self.set_ui_language)
+        sub = lang.addMenu(tr('Subtitles'))
+        current_ui = i18n.LANGUAGES.get(self.ui_language, self.ui_language)
+        options = [('', tr('Same as interface ({language})', language=current_ui))]
+        for code in i18n.SUBTITLE_LANGUAGES:
+            label = i18n.LANGUAGES[code]
+            if code == 'en':
+                label += ' ' + tr('(original lines)')
+            elif code not in ('zh-Hans', 'zh-Hant') and installed_pack(Path(s.data_dir), code) is None:
+                label += ' ' + tr('(not installed, shows English)')
+            options.append((code, label))
+        self._radio_group(sub, options, s.subtitle_language, self.set_subtitle_language)
+
+        disp = m.addMenu(tr('Subtitle display'))
+        self._radio_group(disp.addMenu(tr('Text')), [(0, tr('Translation first')), (2, tr('Bilingual')),
+                                                     (1, tr('Original only'))],
+                          s.display_mode, lambda v: self.set_display(display_mode=v),
+                          enabled=not self.state.force_original)
+        self._radio_group(disp.addMenu(tr('Size')), [(0, tr('Small')), (1, tr('Medium')), (2, tr('Large'))], s.size,
                           lambda v: self.set_display(size=v))
-        self._radio_group(disp.addMenu('对白位置'), [('belowOfficial', '底部'), ('aboveOfficial', '底部偏上'),
-                                                     ('top', '顶部')], s.position, lambda v: self.set_display(position=v))
-        self._radio_group(disp.addMenu('歌词位置'), [('right', '右侧'), ('left', '左侧'), ('top', '顶部'),
-                                                     ('bottom', '底部')], s.music_position,
-                          lambda v: self.set_display(music_position=v))
-        self._radio_group(disp.addMenu('警情卡'), [(1, '显示'), (0, '隐藏')], s.police_display_mode,
-                          lambda v: self.set_display(police_display_mode=v))
-        self._radio_group(disp.addMenu('警频位置'), [('topLeft', '左上'), ('bottomRight', '右下'),
-                                                     ('aboveMinimap', '小地图上方'), ('belowWanted', '通缉星下方')],
+        self._radio_group(disp.addMenu(tr('Dialogue position')),
+                          [('belowOfficial', tr('Bottom')), ('aboveOfficial', tr('Above the bottom')),
+                           ('top', tr('Top'))], s.position, lambda v: self.set_display(position=v))
+        self._radio_group(disp.addMenu(tr('Lyrics position')),
+                          [('right', tr('Right')), ('left', tr('Left')), ('top', tr('Top')), ('bottom', tr('Bottom'))],
+                          s.music_position, lambda v: self.set_display(music_position=v))
+        self._radio_group(disp.addMenu(tr('Police status card')), [(1, tr('Show')), (0, tr('Hide'))],
+                          s.police_display_mode, lambda v: self.set_display(police_display_mode=v))
+        self._radio_group(disp.addMenu(tr('Police radio position')),
+                          [('topLeft', tr('Top left')), ('bottomRight', tr('Bottom right')),
+                           ('aboveMinimap', tr('Above the minimap')), ('belowWanted', tr('Below the wanted stars'))],
                           s.police_radio_position,
-                          lambda v: self.set_display(police_radio_position=v, police_position=v if v in ('topLeft', 'bottomRight') else s.police_position,
-                                                     police_status_position=v if v in ('topLeft', 'bottomRight') else s.police_status_position))
-        self._check(disp, '减少动画', s.reduced_motion, lambda on: self.set_display(reduced_motion=on))
-        disp.addAction('使用自定义布局文件…', self.choose_layout)
+                          lambda v: self.set_display(
+                              police_radio_position=v,
+                              police_position=v if v in ('topLeft', 'bottomRight') else s.police_position,
+                              police_status_position=v if v in ('topLeft', 'bottomRight') else s.police_status_position))
+        self._check(disp, tr('Reduce motion'), s.reduced_motion, lambda on: self.set_display(reduced_motion=on))
+        disp.addAction(tr('Use a custom layout file…'), self.choose_layout)
         if s.custom_layout:
-            disp.addAction('取消自定义布局', self.choose_layout_clear)
+            disp.addAction(tr('Stop using the custom layout'), self.choose_layout_clear)
 
-        off = m.addMenu(f'字幕时差：{s.offset_ms:+d} ms')
-        for delta, text in ((-500, '延后 500 ms'), (-100, '延后 100 ms'), (100, '提前 100 ms'), (500, '提前 500 ms')):
+        off = m.addMenu(tr('Subtitle timing: {offset} ms', offset=f'{s.offset_ms:+d}'))
+        for delta in (-500, -100, 100, 500):
+            text = tr('Later by {ms} ms', ms=-delta) if delta < 0 else tr('Earlier by {ms} ms', ms=delta)
             off.addAction(text, lambda d=delta: self.set_offset(s.offset_ms + d))
-        off.addAction('归零', lambda: self.set_offset(0))
+        off.addAction(tr('Reset'), lambda: self.set_offset(0))
 
-        place = m.addMenu('叠加位置')
-        found = '（已找到游戏窗口）' if self.following == 'game' and not s.target_process else ''
-        self._radio_group(place, [('', f'自动：跟随游戏窗口{found}'), (MONITOR, '整个显示器')] +
-                          [(name, f'跟随窗口：{name}') for name in self._window_choices()],
-                          s.target_process, lambda v: self._set_target(v))
+        place = m.addMenu(tr('Overlay position'))
+        found = ' ' + tr('(game window found)') if self.following == 'game' and not s.target_process else ''
+        self._radio_group(place, [('', tr('Automatic: follow the game window') + found),
+                                  (MONITOR, tr('Whole monitor'))] +
+                          [(name, tr('Follow window: {name}', name=name)) for name in self._window_choices()],
+                          s.target_process, self._set_target)
         place.addSeparator()
-        self._check(place, '限制在 16:9 画面内', s.fit_16x9,
+        self._check(place, tr('Keep inside the 16:9 picture'), s.fit_16x9,
                     lambda on: (setattr(s, 'fit_16x9', on), self.save(), self._update_geometry()))
         screens = QGuiApplication.screens()
         if len(screens) > 1:
-            mon = place.addMenu('显示器')
+            mon = place.addMenu(tr('Monitor'))
             self._radio_group(mon, [(i, f'{i + 1}: {sc.name()}') for i, sc in enumerate(screens)], s.monitor,
                               lambda v: (setattr(s, 'monitor', v), self.save(), self._update_geometry()))
 
         if not self.replay and not self.demo_mode:
-            dev = m.addMenu('音频来源')
+            dev = m.addMenu(tr('Audio source'))
             try:
                 devices = list_loopback_devices()
             except Exception:
                 devices = []
-            self._radio_group(dev, [(None, '默认输出设备')] +
-                              [(i, f'{name}（{rate} Hz，{ch} 声道）') for i, name, rate, ch, _ in devices],
+            self._radio_group(dev, [(None, tr('Default output device'))] +
+                              [(i, tr('{name} ({rate} Hz, {channels} ch)', name=name, rate=rate, channels=ch))
+                               for i, name, rate, ch, _ in devices],
                               s.device, lambda v: self.set_and_restart(device=v))
 
         m.addSeparator()
-        m.addAction('数据库目录…', self.choose_data_dir)
-        m.addAction('打开录音文件夹', lambda: self._open(Path(s.record_dir or (Path.home() / 'Music' / 'GameSubOverlay'))))
-        m.addAction('打开设置文件夹', lambda: self._open(settings_dir()))
-        m.addAction('重新启动识别', self.restart)
+        m.addAction(tr('Database folder…'), self.choose_data_dir)
+        m.addAction(tr('Open the recordings folder'), lambda: self._open(self.record_dir()))
+        m.addAction(tr('Open the settings folder'), lambda: self._open(settings_dir()))
+        m.addAction(tr('Restart recognition'), self.restart)
         m.addSeparator()
-        m.addAction(f'退出（v{__version__}）', self.quit)
-
-    def choose_layout_clear(self):
-        self.settings.custom_layout = ''
-        self.save()
-        self.state.custom_layout = None
-        self.state.revision += 1
+        m.addAction(tr('Quit (v{version})', version=__version__), self.quit)
 
     def _window_choices(self):
         names = {name for _, name, _ in overlay.top_level_windows() if name and name.lower() not in (
@@ -403,6 +571,7 @@ class OverlayApp:
     def _set_target(self, name: str):
         self.settings.target_process = name
         self._target_hwnd = None
+        self._window_seen_at = None
         self.save()
         self._update_geometry()
 

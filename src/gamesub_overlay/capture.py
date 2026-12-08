@@ -17,6 +17,8 @@ def clock_us() -> int:
     return time.perf_counter_ns() // 1000
 
 
+SOUND_THRESHOLD = 0.001  # about -60 dBFS: quieter than this counts as silence
+
 # Default WAVEFORMATEXTENSIBLE speaker masks by channel count.
 CHANNEL_MASKS = {1: 0x4, 2: 0x3, 3: 0x7, 4: 0x33, 5: 0x37, 6: 0x3F, 7: 0x13F, 8: 0x63F}
 
@@ -37,12 +39,15 @@ class _Source:
         self.name = ''
         self._recorder = None
         self._recorder_lock = threading.Lock()
+        self.heard_sound = False   # anything above about -60 dBFS since this source opened
 
     @property
     def channel_mask(self) -> int:
         return CHANNEL_MASKS.get(self.channels, (1 << self.channels) - 1)
 
     def _emit(self, block: Block):
+        if not self.heard_sound and len(block.pcm) and float(np.abs(block.pcm).max()) > SOUND_THRESHOLD:
+            self.heard_sound = True
         with self._recorder_lock:
             if self._recorder is not None:
                 self._recorder.write(block.pcm)
@@ -85,6 +90,7 @@ class LoopbackSource(_Source):
             self._pa.terminate()
             raise
         self.name = info['name']
+        self.index = int(info['index'])
         self.rate = int(info['defaultSampleRate'])
         self.channels = int(info['maxInputChannels'])
         self._frames = self.rate // 100
@@ -171,3 +177,38 @@ def list_loopback_devices():
                 for d in pa.get_loopback_device_info_generator()]
     finally:
         pa.terminate()
+
+
+def probe_devices(seconds: float = 1.5, skip=()):
+    """Listen to every loopback device at once for a moment; return [(index, name, peak)] loudest first."""
+    import pyaudiowpatch as pyaudio
+    pa = pyaudio.PyAudio()
+    streams, peaks = [], {}
+    try:
+        for d in pa.get_loopback_device_info_generator():
+            if d['index'] in skip:
+                continue
+            channels = int(d['maxInputChannels'])
+            peaks[d['index']] = [d['name'], 0.0]
+
+            def callback(data, frames, time_info, status, index=d['index']):
+                pcm = np.frombuffer(data, dtype='<f4')
+                if len(pcm):
+                    peaks[index][1] = max(peaks[index][1], float(np.abs(pcm).max()))
+                return (None, pyaudio.paContinue)
+            try:
+                streams.append(pa.open(format=pyaudio.paFloat32, channels=channels,
+                                       rate=int(d['defaultSampleRate']), input=True,
+                                       input_device_index=d['index'], stream_callback=callback))
+            except Exception:
+                peaks.pop(d['index'], None)
+        time.sleep(seconds)
+    finally:
+        for stream in streams:
+            try:
+                stream.stop_stream()
+                stream.close()
+            except Exception:
+                pass
+        pa.terminate()
+    return sorted(((i, name, peak) for i, (name, peak) in peaks.items()), key=lambda r: -r[2])
