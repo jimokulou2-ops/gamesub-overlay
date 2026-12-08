@@ -1,0 +1,101 @@
+# Mirror the newest LocalizationPlus database release into this repository's Releases, so the
+# download keeps working if the upstream release disappears. Runs entirely on GitHub: the ZIPs
+# are downloaded from upstream, checked against the SHA-256 list in the upstream release notes
+# and uploaded here under the same tag. Releases that are already mirrored are skipped.
+name: mirror-database
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Upstream tag to mirror (empty = newest localizationplus-db-*)'
+        required: false
+  schedule:
+    - cron: '17 3 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mirror-database
+  cancel-in-progress: false
+
+env:
+  UPSTREAM: liusihang/Veyra-LocalizationPlus
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find the upstream release
+        id: find
+        run: |
+          tag="${{ inputs.tag }}"
+          if [ -z "$tag" ]; then
+            tag=$(gh release list -R "$UPSTREAM" -L 50 --json tagName,isDraft,publishedAt \
+                  -q '[.[] | select(.isDraft | not) | select(.tagName | startswith("localizationplus-db-"))]
+                      | sort_by(.publishedAt) | last | .tagName')
+          fi
+          [ -n "$tag" ] || { echo "no database release upstream"; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          draft=$(gh release view "$tag" --json isDraft -q .isDraft 2>/dev/null || echo none)
+          if [ "$draft" = "false" ]; then
+            echo "$tag is already mirrored"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          elif [ "$draft" = "true" ]; then
+            echo "removing an unfinished mirror of $tag"
+            gh release delete "$tag" --yes --cleanup-tag
+          fi
+
+      - name: Download and verify
+        if: steps.find.outputs.skip != 'true'
+        run: |
+          tag="${{ steps.find.outputs.tag }}"
+          mkdir -p mirror && cd mirror
+          gh release view "$tag" -R "$UPSTREAM" --json name,body,url > upstream.json
+          jq -r .body upstream.json | grep -Eo '^[0-9a-f]{64}  LocalizationPlus-Database-[A-Za-z]+-[0-9.]+\.zip' > SHA256SUMS
+          [ "$(wc -l < SHA256SUMS)" -eq 4 ] || { echo "expected 4 checksums in the upstream notes"; cat SHA256SUMS; exit 1; }
+          gh release download "$tag" -R "$UPSTREAM" -p 'LocalizationPlus-Database-*.zip'
+          sha256sum -c SHA256SUMS
+          df -h .
+
+      - name: Publish the mirror
+        if: steps.find.outputs.skip != 'true'
+        run: |
+          tag="${{ steps.find.outputs.tag }}"
+          cd mirror
+          name=$(jq -r .name upstream.json)
+          url=$(jq -r .url upstream.json)
+          {
+            echo "Mirror of [$name]($url), published by the LocalizationPlus author."
+            echo "镜像自 LocalizationPlus 作者发布的 [$name]($url)。"
+            echo
+            echo "**Install / 安装**: download the four ZIP files and extract them into **one** folder, then choose that"
+            echo "folder in GameSub Overlay (first start or tray → Database folder…)."
+            echo "下载这四个 ZIP，全部解压到**同一个**文件夹，然后在 GameSub Overlay 里选择这个文件夹。"
+            echo
+            echo "This release only holds the database, not the app. 本页只有数据库，不含程序。"
+            echo
+            echo '**SHA-256**'
+            echo
+            echo '```text'
+            cat SHA256SUMS
+            echo '```'
+            echo
+            echo '<details><summary>Upstream release notes / 上游发布说明</summary>'
+            echo
+            jq -r .body upstream.json
+            echo
+            echo '</details>'
+          } > notes.md
+          gh release create "$tag" --target "${{ github.sha }}" --title "LocalizationPlus database ${tag#localizationplus-db-} (mirror)" \
+            --notes-file notes.md --draft
+          for f in LocalizationPlus-Database-*.zip SHA256SUMS; do
+            gh release upload "$tag" "$f" --clobber
+          done
+          # Published only once every file is there; never marked "latest" (that is the app's release).
+          gh release edit "$tag" --draft=false --latest=false
