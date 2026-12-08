@@ -55,10 +55,10 @@ jobs:
           PYTHONPATH: C:\does-not-exist   # the bundled runtime must ignore it
         run: |
           $py = "dist/GameSubOverlay/runtime/python.exe"
-          & $py -c "import numpy, scipy, numba, soundfile, pyaudiowpatch, zstandard, PySide6.QtQuick, gamesub.veyra_worker, gamesub_overlay.app; from gamesub_overlay import paths; assert paths.COMPAT_DLL.is_file() and paths.HUD_QML.is_file(); print('imports ok')"
+          & $py -X utf8 -c "import numpy, scipy, numba, soundfile, pyaudiowpatch, zstandard, PySide6.QtQuick, gamesub.veyra_worker, gamesub_overlay.app; from gamesub_overlay import paths; assert paths.COMPAT_DLL.is_file() and paths.HUD_QML.is_file(); print('imports ok')"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $tmp = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP e2e)
-          & $py -c "import sys, pathlib; sys.path.insert(0, 'tests'); import test_e2e_worker as t; t.test_replay_produces_captions(pathlib.Path(sys.argv[1])); print('portable e2e ok')" $tmp
+          & $py -X utf8 -c "import sys, pathlib; sys.path.insert(0, 'tests'); import test_e2e_worker as t; t.test_replay_produces_captions(pathlib.Path(sys.argv[1])); print('portable e2e ok')" $tmp
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       - uses: actions/upload-artifact@v4

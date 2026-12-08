@@ -14,7 +14,7 @@ from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, Signal
 
 from . import paths
 
-DOWNLOAD_PAGE = 'https://github.com/liusihang/Veyra-LocalizationPlus/releases'
+DOWNLOAD_PAGE = 'https://github.com/liusihang/Veyra-LocalizationPlus/releases?q=database'  # database releases only
 REQUEST = 'prepare-needed.txt'
 READY = 'prepare-ready.txt'
 MANIFEST = 'resources.json'

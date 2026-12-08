@@ -1,122 +1,200 @@
-# GameSub Overlay
+<div align="center">
 
-不依赖 Veyra 播放器的 GTA VI 中文字幕叠加工具：直接抓取电脑正在播放的游戏声音，用音纹识别认出电台节目、
-歌曲、路人对白和警用频道，再把中文字幕和 HUD 叠加到游戏画面上。
+# 游戏字幕增强 · GameSub Overlay
 
-识别后端、原生检索库和 HUD 来自 [Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)
-（GameSub / LocalizationPlus），本项目只负责把它从 Veyra 中独立出来。详见 [NOTICE.md](NOTICE.md)。
+**听得懂游戏里的每一句话。** 为 GTA VI PC 版的电台、播客、歌曲、路人对话和警方电台实时显示中文字幕。
 
-> **状态：v0.2，等待实机测试。** 进度见 [docs/ROADMAP.md](docs/ROADMAP.md)，性能数据见 [docs/BENCHMARK.md](docs/BENCHMARK.md)。
+[![Release](https://img.shields.io/github/v/release/jimokulou2-ops/gamesub-overlay?include_prereleases&label=下载)](https://github.com/jimokulou2-ops/gamesub-overlay/releases)
+[![License](https://img.shields.io/badge/许可-GPL--3.0-blue)](LICENSE)
+![Platform](https://img.shields.io/badge/平台-Windows%2010%2F11%20x64-lightgrey)
+[![Translations](https://github.com/jimokulou2-ops/gamesub-overlay/actions/workflows/translations.yml/badge.svg)](https://github.com/jimokulou2-ops/gamesub-overlay/actions/workflows/translations.yml)
 
-## 下载使用
+[效果展示](#效果展示) · [主要功能](#主要功能) · [安装使用](#安装使用) · [性能开销](#性能开销与测试) · [多语言与贡献](#更多语言与参与贡献) · [致谢与许可](#致谢与许可)
 
-1. 从 [Releases](https://github.com/jimokulou2-ops/gamesub-overlay/releases) 下载 `GameSubOverlay-<版本>-win64.zip`，
-   解压到一个文件夹（不需要安装 Python 或其他软件）。
-2. 双击 `GameSubOverlay.exe`。第一次运行会弹出数据库向导：点“打开下载页”，从 LocalizationPlus 的 Release
-   下载四个数据库 ZIP（约 2.2 GB），全部解压到同一个文件夹，再点“选择文件夹…”选它。程序会自动完成一次性准备
-   （展开后约 7 GB），然后开始识别。
-3. 游戏用**窗口化**或**无边框窗口**（独占全屏时叠加窗口会被盖住）。
-4. 程序没有数字签名，Windows 可能提示“已保护你的电脑”：点“更多信息”→“仍要运行”。
+</div>
 
-从源码运行：按下面“开发环境”装好后双击 `GameSubOverlay.cmd`。
+---
 
-## 功能
+GTA VI 里大量的对白没有官方中文字幕：收音机里的主持人和广告、车里放的播客、路边行人的闲聊、警方的无线电调度。
+**游戏字幕增强**直接“听”电脑正在播放的游戏声音，用**音纹识别**认出正在播放的是哪一段，再把对应的中文字幕和信息卡片
+叠加到游戏画面上。
 
-1. 程序在系统托盘（右下角“Aa”图标），不会打开命令行窗口，重复双击不会开第二个；右键菜单可以：
-   - **识别库**：电台/播客、歌曲歌词默认开启；路人 NPC 和警用频道较耗 CPU，按需打开（切换后识别会重启几秒）
-   - **同时录音**：把识别用的声音另存为 WAV（默认在“音乐\GameSubOverlay”），方便回放复现问题
-   - **字幕显示**：语言（中文优先/双语/仅原文）、字号、对白/歌词/警频位置、自定义布局文件
-   - **字幕时差**：字幕早了或晚了时微调
-   - **叠加位置**：默认自动跟随游戏窗口（victory、larp 等），随窗口移动、缩放、切换窗口化/无边框，最小化时隐藏；也可改为整个显示器或指定程序。默认限制在窗口中央的 16:9 画面内
-   - **音频来源**：游戏声音从哪个输出设备出来就选哪个
-   - **更新**：每天检查一次 GitHub 上有没有新版本，有就提示并打开下载页（不会自动下载或替换文件，可关闭）
-   - **语言**：界面和字幕语言默认跟随 Windows 显示语言，可分别改。界面有简体中文、繁體中文、English、Español；
-     字幕有简体/繁体中文、English（只显示英文原文），以及社区翻译的语言（暂无译文的句子显示英文原文）
-2. 找不到游戏窗口时会弹出提示，点提示可以手动选择窗口；找到窗口但选中的输出设备一直没有声音时，会提示改用有声音的设备
-   （一旦检测到过声音就不再提示，所以游戏暂停不会误报）。
+它不修改游戏、不注入进程、不读取游戏内存，只是一个透明、置顶、鼠标可以穿透的窗口，像“外挂字幕”一样工作。
 
-想帮忙翻译界面或字幕？请看 [translations/README.md](translations/README.md)。
+> [!NOTE]
+> 识别引擎、字幕数据库和 HUD 来自 [Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)（GameSub / LocalizationPlus）。
+> 本项目把这一功能从 Veyra 播放器中独立出来，做成一个不依赖 Veyra、开箱即用的小工具。
 
-命令行选项：
+## 效果展示
 
-```powershell
-uv run gamesub-overlay --demo                 # 只显示示例字幕，检查位置和样式
-uv run gamesub-overlay --replay D:/a.wav      # 用录音代替扬声器声音做识别
-uv run gamesub-overlay --list-devices         # 列出可抓取的输出设备
-uv run gamesub-subpack --help                 # 字幕翻译工具：导出对照表、导入、检查、编译
-```
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/podcast.webp" alt="播客字幕"></td>
+    <td width="50%"><img src="docs/images/lyrics.webp" alt="歌曲歌词"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>播客 / 电台</b>：主持人、嘉宾、广告，底部显示说话人和字幕</td>
+    <td align="center"><b>歌曲</b>：右侧显示歌名、歌手和逐句歌词（上一句 / 当前句 / 下一句）</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/police-dispatch.webp" alt="警方调度"></td>
+    <td><img src="docs/images/police-card.webp" alt="警情卡"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>警方电台</b>：调度中心的每一句通报，按时间堆叠</td>
+    <td align="center"><b>警情卡</b>：汇总报案类型、嫌犯外貌、是否持械等信息</td>
+  </tr>
+</table>
 
-## 目录结构
+## 主要功能
 
-```text
-upstream/          上游代码原样拷贝（勿手改，用 scripts/sync_upstream.py 更新）
-  gamesub/python/  识别后端（Python 包 gamesub）
-  gamesub/native/  原生检索库 C++ 源码
-  gamesub/tests/   上游测试
-  hud/             Qt Quick HUD（入口 Hud.qml）、字体、离线布局编辑器
-  UPSTREAM.json    当前同步的上游提交
-src/gamesub_overlay/  本项目自己的代码：采集、后端进程管理、hudState、叠加窗口、托盘
-tests/             本项目的测试（端到端识别、HUD 离屏渲染）
-translations/      界面和字幕的社区翻译（只有 key 和译文，见其中的 README）
-scripts/           同步上游、编译原生库、刷新界面字符串
-bench/             性能测试：回环录音、合成测试音频、离线回放测速
-docs/              路线图与性能报告
-```
+| 识别库 | 内容 | 显示方式 | 默认 |
+|---|---|---|---|
+| 📻 电台 / 播客 | 电台主持、播客、广告 | 底部字幕，带说话人 | 开 |
+| 🎵 歌曲 | 电台播放的歌曲 | 右侧歌名卡 + 滚动歌词 | 开 |
+| 🚶 路人 | 街上行人的对话、电话 | 底部字幕 | 关（较耗 CPU） |
+| 🚓 警方电台 | 调度中心和警员通话 | 左上通报 + 警情卡 | 关（较耗 CPU） |
 
-## 开发环境
+- **开箱即用**：下载解压，双击运行，不用装 Python 或其他软件，也没有命令行窗口
+- **自动跟随游戏窗口**：窗口化、无边框、改分辨率、拖动窗口时字幕位置和大小都会跟着变，最小化时自动隐藏
+- **托盘菜单**：每个识别库可以单独开关，还能调整字幕大小、位置、双语/仅译文/仅原文、时间偏移和音频设备
+- **多语言**：界面支持简体中文、繁體中文、English、Español，默认跟随 Windows 语言；字幕语言可以单独选
+- **贴心提示**：找不到游戏窗口、选错了没有声音的音频设备时会主动提示，点一下就能修正
+- **首次运行向导**：一步步引导下载数据库，选好文件夹后自动完成准备
+- **低打扰**：识别进程低优先级运行；只提示新版本，不会自动下载或替换文件
 
-需要：Windows 10/11 x64、[uv](https://docs.astral.sh/uv/)、CMake、Visual Studio 2022 或 Build Tools（C++ 工作负载）。
+## 安装使用
 
-```powershell
-uv sync                                   # 创建 Python 3.12 环境并安装依赖
-pwsh scripts/build_native.ps1             # 编译 gamesub_compat.dll 与 gs_stream_native.dll 到 native-bin/
-uv run pytest -q                          # 运行上游测试和本项目测试
-```
+### 1. 下载程序
 
-### 打包便携版
+从 **[Releases](https://github.com/jimokulou2-ops/gamesub-overlay/releases)** 下载 `GameSubOverlay-<版本>-win64.zip`（约 180 MB），
+解压到任意文件夹，例如 `D:\GameSubOverlay`。不要放进 `Program Files`。
 
-```powershell
-uv run python scripts/build_dist.py           # 生成 dist/GameSubOverlay/ 和 dist/GameSubOverlay-<版本>-win64.zip
-```
+### 2. 下载字幕数据库
 
-需要先编译好 `native-bin/`。脚本把 uv 管理的 CPython 3.12（带 `python312._pth`，不受用户自己的 Python 影响）、
-锁定版本的依赖（去掉 Qt 设计器、控件样式、测试等用不到的部分）、上游代码、原生库及其 VC++ 运行库、
-启动器 `GameSubOverlay.exe`（`launcher/`，C 语言，无控制台窗口）放在一起。
+数据库由 LocalizationPlus 作者发布，需要单独下载（本项目不重新分发）：
 
-**发布**：改 `src/gamesub_overlay/__init__.py` 的 `__version__`，提交后推送同名标签（如 `v0.2.0`）。
-GitHub Actions（`.github/workflows/release.yml`）会在干净的 Windows 上从源码编译、测试、打包、用便携版再跑一遍
-端到端测试，然后建一个**草稿** Release；在 GitHub 上看过、写好更新说明后再点发布。
+👉 **[LocalizationPlus 数据库下载页](https://github.com/liusihang/Veyra-LocalizationPlus/releases?q=database)**
 
-### 数据库
+找标题为 **LocalizationPlus database** 的最新一版（同一页面里还有 Veyra 播放器的发布，不用下载那些），在 Assets 里下载四个 `LocalizationPlus-Database-*.zip`（电台 Radio、歌曲 Music、路人 NPC、警情 Police，共约 2.2 GB），
+**全部解压到同一个文件夹**，例如 `D:\GameSub`。
 
-便携版会自动完成下面的准备步骤。从源码运行时：从 LocalizationPlus 的 Release 下载四个数据库 ZIP（电台、歌曲、路人、警情，共约 2.2 GB），
-核对 Release 页给出的 SHA-256，解压到同一个目录合并成一个 `GameSub/`，然后执行一次准备
-（会展开为约 7 GB，建议预留 12 GB）：
+### 3. 第一次运行
 
-```powershell
-$env:PYTHONPATH = "upstream/gamesub/python"
-uv run python -m gamesub.prepare_resources D:/path/to/GameSub
-```
+双击 `GameSubOverlay.exe`，在弹出的向导里点 **选择文件夹…**，选刚才解压的文件夹。程序会自动完成一次性准备
+（展开后约 7 GB，请预留 12 GB 空间，通常一两分钟），然后开始识别。之后每次启动都会直接进入识别。
 
-完成后 `GameSub/resources.json` 就是资源清单。
+### 4. 进游戏
 
-### 性能测试
+- 游戏请用 **窗口化** 或 **无边框窗口**。独占全屏会把字幕盖住。
+- 程序在屏幕右下角托盘里（蓝色 **Aa** 图标），右键打开菜单。路人和警方电台需要在 **识别库** 里手动打开。
+- 字幕总是早一点或晚一点？用 **字幕时差** 微调。
 
-```powershell
-uv run python bench/make_synthetic.py D:/audio/synthetic.wav --seconds 90
-uv run python bench/replay_bench.py --resources D:/path/to/GameSub/resources.json --audio D:/audio/synthetic.wav --seconds 60
-# 录一段真实游戏声音
-uv run python bench/record_loopback.py --list
-uv run python bench/record_loopback.py D:/audio/gameplay.wav --seconds 300 --device <编号>
-```
+<details>
+<summary><b>常见问题</b></summary>
 
-### 同步上游
+| 现象 | 解决办法 |
+|---|---|
+| Windows 提示“已保护你的电脑” | 点 **更多信息** → **仍要运行**。程序暂时还没有数字签名 |
+| 杀毒软件拦截 | `GameSubOverlay.exe` 只是启动 `runtime\pythonw.exe`，可以把整个程序文件夹加入信任 |
+| 完全没有字幕 | 托盘菜单 → **音频来源**，选游戏正在使用的输出设备；确认需要的识别库已打开 |
+| 字幕不在游戏画面上 | 托盘菜单 → **叠加位置**，手动选择要跟随的游戏窗口 |
+| 想卸载 | 删除程序文件夹；设置保存在 `%APPDATA%\GameSubOverlay`，也可以一起删除 |
+| 遇到识别错误想反馈 | 打开 **同时录音**，复现后把录音和截图附在 [Issue](https://github.com/jimokulou2-ops/gamesub-overlay/issues) 里 |
 
-```powershell
-python scripts/sync_upstream.py               # 同步上游 main
-python scripts/sync_upstream.py --ref <提交>   # 固定到某个提交
-```
+</details>
 
-## 许可
+## 性能开销与测试
 
-GPL-3.0，见 [LICENSE](LICENSE)。本项目与 Rockstar Games、Take-Two Interactive 以及 Veyra 官方均无关联。
+识别完全在 CPU 上进行，**不占用显卡**。下面是持续搜索（还没认出任何内容时）的开销。这是游戏运行期间后端一直要付出的成本。
+
+测试机：AMD Ryzen 7 9700X（8 核 16 线程）、32 GB 内存，按实时速度回放音频，测整个进程树：
+
+| 开启的识别库 | CPU（核） | 占整机 | 内存 |
+|---|---:|---:|---:|
+| 电台 + 歌曲（**默认**） | 0.5 | 约 3% | 1.1 GB |
+| 仅路人 | 1.5 | 约 9% | 1.3 GB |
+| 仅警方电台（标准检索） | 0.9 | 约 6% | 2.9 GB |
+| 四个全开 | 2.6 – 2.8 | 16 – 18% | 3.1 GB |
+
+- “1 核”指一个逻辑核满载。默认只开电台和歌曲，对游戏帧率几乎没有影响。
+- 路人和警方电台按需开启。托盘菜单里有 **警频快速检索**，能更快发现新的通报，代价是多用约 0.3 核。
+- 内存主要用于检索索引，索引通过内存映射加载，系统内存紧张时可以被换出。
+
+**测试**：
+
+- 端到端识别测试：自建指纹库，回放并完整走一遍识别和显示流程。
+- 翻译格式检查。
+- 便携版冒烟测试：在干净的 Windows 上从源码编译、打包，再用打包出来的程序跑一遍端到端测试，每次发布都会自动执行。
+
+完整方法和数据见 [docs/BENCHMARK.md](docs/BENCHMARK.md)。真实游戏录音的命中率和延迟测试正在进行中。
+
+## 更多语言与参与贡献
+
+### 目前支持的语言
+
+| 语言 | 界面 | 字幕 |
+|---|:---:|:---:|
+| 简体中文 | ✅ | ✅ 全部 |
+| 繁體中文 | ✅ | ✅ 电台、歌曲（其余显示简体） |
+| English | ✅ | ✅ 显示游戏原文 |
+| Español | ✅ | 🚧 等待社区翻译（未翻译的句子显示英文原文） |
+| 你的语言？ | [一起来翻译](translations/README.md) | [一起来翻译](translations/README.md) |
+
+### 怎么添加一种语言
+
+翻译都是普通的 CSV 表格，用 Excel、WPS 或 LibreOffice 就能编辑，不需要会编程：
+
+1. **界面**：复制一份 `translations/<语言>/ui.csv`，填写 `translation` 列。新语言会自动出现在菜单里。
+2. **字幕**：用工具从你自己下载的数据库导出一张对照表（英文、中文、空白译文三列），填好后导入，
+   再到游戏里选这种语言查看效果。
+3. **提交**：在 GitHub 上提交 Pull Request。CI 会自动检查格式，审核后合并。
+
+详细步骤见 **[翻译指南 translations/README.md](translations/README.md)**（中英双语）。
+
+> [!IMPORTANT]
+> 为了尊重版权，仓库里**只保存 key 和译文**，不保存游戏原文；对照表只在你自己的电脑上生成。
+> **歌词暂不接受翻译**（歌词译文属于歌曲的衍生作品）。**警方电台暂时显示英文原文**：它由约 108 万个片段组合而成，没法逐句翻译。
+
+### 其他贡献方式
+
+- 🐞 **反馈问题**：在 [Issues](https://github.com/jimokulou2-ops/gamesub-overlay/issues) 附上截图，最好再附上用“同时录音”录下的音频
+- 🧪 **实机测试**：不同的显卡、分辨率、音频设备和游戏版本都欢迎测试并反馈
+- 💻 **改代码**：开发环境、打包和发布流程见 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)，计划见 [docs/ROADMAP.md](docs/ROADMAP.md)
+
+## 致谢与许可
+
+本项目以 **[GPL-3.0](LICENSE)** 发布。没有以下项目就没有它：
+
+| 项目 | 用途 | 许可 |
+|---|---|---|
+| [**Veyra-LocalizationPlus**](https://github.com/liusihang/Veyra-LocalizationPlus)（GameSub / LocalizationPlus），作者 liusihang | 音纹识别引擎、原生检索库、HUD 界面、字幕数据库 | GPL-3.0 |
+| [**Veyra-NRVideo**](https://github.com/Likely7/Veyra-NRVideo)，作者 Likely7 | LocalizationPlus 所基于的上游项目 | GPL-3.0 |
+| [思源黑体 Source Han Sans](https://github.com/adobe-fonts/source-han-sans)、[Roboto Condensed](https://fonts.google.com/specimen/Roboto+Condensed) | HUD 字体 | SIL OFL 1.1 |
+| [Qt](https://www.qt.io/) / [PySide6](https://doc.qt.io/qtforpython-6/) | 叠加窗口与界面 | LGPL-3.0 |
+| [CPython](https://www.python.org/)、[NumPy](https://numpy.org/)、[SciPy](https://scipy.org/)、[Numba](https://numba.pydata.org/) / llvmlite | 运行环境与信号处理 | PSF、BSD |
+| [PyAudioWPatch](https://github.com/s0d3s/PyAudioWPatch)、[python-soundfile](https://github.com/bastibe/python-soundfile)、[python-sounddevice](https://github.com/spatialaudio/python-sounddevice)、[zstandard](https://github.com/indygreg/python-zstandard)、[psutil](https://github.com/giampaolo/psutil) | 声音采集、读写与系统工具 | MIT、BSD |
+
+`upstream/` 目录里的代码原样来自上游，版权归原作者所有，同步记录见 `upstream/UPSTREAM.json`。
+字幕数据库由 LocalizationPlus 作者发布，本仓库既不包含也不分发这些数据。完整说明见 [NOTICE.md](NOTICE.md)。
+便携版附带的第三方许可证在 `runtime\LICENSE.txt` 和 `runtime\Lib\site-packages\*.dist-info` 中。
+
+> 本项目与 Rockstar Games、Take-Two Interactive 以及 Veyra 官方均无关联。GTA 及相关名称是其各自所有者的商标。
+
+<details>
+<summary><b>English</b></summary>
+
+**GameSub Overlay** shows subtitles for GTA VI's radio, podcasts, songs, pedestrians and police radio on PC.
+It listens to the game's audio output, identifies what is playing by audio fingerprint, and draws subtitles in a
+transparent click-through window. It does not modify, inject into or read the game.
+
+- **Install**: download the ZIP from [Releases](https://github.com/jimokulou2-ops/gamesub-overlay/releases), extract it, run
+  `GameSubOverlay.exe`. On first start it asks for the [LocalizationPlus database](https://github.com/liusihang/Veyra-LocalizationPlus/releases?q=database)
+  (four ZIPs, about 2.2 GB, extracted into one folder) and prepares it automatically.
+- **Languages**: interface in Simplified/Traditional Chinese, English and Spanish. English subtitles show the original lines.
+  Other subtitle languages are community-translated, see the [translation guide](translations/README.md).
+- **Performance**: radio + songs (the default) use about half a CPU core; all four libraries about 2.7 cores. No GPU is used.
+- **Credits**: the recognition engine, HUD and database come from [Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus).
+  Licensed under GPL-3.0.
+
+</details>

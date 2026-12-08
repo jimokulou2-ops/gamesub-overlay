@@ -7,3 +7,4 @@
 *.jpg binary
 translations/** text eol=lf
 *.ico binary
+*.webp binary
