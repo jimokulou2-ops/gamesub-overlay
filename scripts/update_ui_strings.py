@@ -62,8 +62,48 @@ def check() -> int:
                     errors += 1
         absent = strings - {r[0] for r in rows[1:] if r}
         print(f'{lang}: {len(strings) - missing - len(absent)}/{len(strings)} translated')
+    errors += check_hud()
     print('OK' if not errors else f'{errors} problem(s)')
     return 1 if errors else 0
+
+
+def check_hud() -> int:
+    """translations/<lang>/hud.csv: police card labels, Chinese source -> translation."""
+    errors = 0
+    for path in sorted((ROOT / 'translations').glob('*/hud.csv')):
+        rel = path.relative_to(ROOT).as_posix()
+        raw = path.read_bytes()
+        if not LANG_RE.match(path.parent.name):
+            print(f'ERROR {rel}: folder is not a language code'); errors += 1
+        if raw.startswith(b'\xef\xbb\xbf') or b'\r' in raw:
+            print(f'ERROR {rel}: save as UTF-8 without BOM, LF line endings'); errors += 1
+        with path.open(encoding='utf-8-sig', newline='') as f:
+            rows = list(csv.reader(f))
+        if not rows or rows[0] != ['source', 'translation']:
+            print(f'ERROR {rel}: first line must be source,translation'); errors += 1
+            continue
+        seen, count = set(), 0
+        for line, row in enumerate(rows[1:], 2):
+            where = f'{rel}:{line}'
+            if not row or row[0].startswith('#'):
+                continue
+            if len(row) != 2:
+                print(f'ERROR {where}: expected 2 columns (put text with commas in "quotes")'); errors += 1
+                continue
+            src, text = row
+            if src in seen:
+                print(f'ERROR {where}: {src!r} appears twice'); errors += 1
+            seen.add(src)
+            try:
+                ok = fields(text) <= fields(src)
+            except ValueError:
+                ok = False
+            if not ok:
+                print(f'ERROR {where}: use only the {{placeholders}} of the source: {sorted(fields(src))}')
+                errors += 1
+            count += bool(text.strip())
+        print(f'{path.parent.name}: {count} HUD labels')
+    return errors
 
 
 def collect() -> list[str]:

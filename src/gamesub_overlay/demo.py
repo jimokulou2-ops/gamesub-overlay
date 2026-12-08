@@ -25,10 +25,17 @@ def sample_state(kind: str) -> dict:
                                           endSeconds=(i + 1) * 4) for i, (en, zh) in enumerate(verses)]))
     if kind == 'police':
         t = now - 1
+        # Typical values from the police metadata, so the demo also shows the HUD label translation.
         status = dict(visual=dict(state='lost', updatedAt=t), search=dict(state='active', updatedAt=t),
                       wantedStyle=dict(state='pursuit', updatedAt=t),
-                      mobility=dict(mode='car', description='示例：青绿色四门轿车', colorKey='green', updatedAt=t),
-                      location=dict(place='示例地点：滨海大道北段', updatedAt=t),
+                      appearances=[dict(subjectId='suspect_single', description='白人男性，中等身高和体型',
+                                        marking='帮派纹身', updatedAt=t - 20)],
+                      threat=dict(label='可能携带武器', certainty='possible', updatedAt=t - 15),
+                      mobility=dict(mode='car', description='高速行驶', colorKey='green', colorLabel='绿色',
+                                    updatedAt=t),
+                      location=dict(place='车辆后方', updatedAt=t),
+                      deployments=[dict(unit='空中单位', stage='en_route', updatedAt=t - 5),
+                                   dict(unit='路障', stage='requested', updatedAt=t - 8)],
                       lastReport=dict(confirmed=True, updatedAt=t))
         calls = [_line('demo-police', 'police', '各单位注意，这是警用频道字幕示例。',
                        'All units, this is a sample police radio line.', speakerRole='dispatcher', updatedAt=t)]

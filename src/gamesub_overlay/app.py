@@ -16,7 +16,8 @@ from .capture import FileSource, LoopbackSource, SOUND_THRESHOLD, list_loopback_
 from .config import LIBRARIES, MONITOR, Settings, any_library_enabled, settings_dir
 from .hudstate import HudState, load_custom_layout
 from .i18n import tr
-from .languagepacks import installed_pack
+from .languagepacks import installed_pack, libraries_with_language
+from . import hud_i18n
 from . import database, subpack, updates
 from .worker import Worker
 
@@ -68,7 +69,8 @@ class OverlayApp:
         i18n.set_language(self.ui_language)
         i18n.install_qt_translations(app)
         self.state = HudState(settings)
-        self.window = overlay.HudWindow()
+        self.translator = hud_i18n.HudTranslator(self.subtitle_language, settings.data_dir or None)
+        self.window = overlay.HudWindow(self.translator)
         self._pushed_revision = -1
         self._last_police_push = 0
         self._target_hwnd = None
@@ -101,6 +103,7 @@ class OverlayApp:
         self.timer.start()
         self.geometry_timer.start()
         if demo_mode:
+            self._apply_subtitle_language()
             self.demo_timer = QTimer(interval=4000, timeout=self._next_demo)
             self.demo_timer.start()
             self._next_demo()
@@ -130,6 +133,17 @@ class OverlayApp:
     def _apply_subtitle_language(self):
         """Libraries without a translation in the subtitle language show their original English lines."""
         lang = self.subtitle_language
+        if self.translator.language != lang or self.translator.data_dir != (self.settings.data_dir or None):
+            self.translator.save_unknown(self._untranslated_file())
+            self.translator = hud_i18n.HudTranslator(lang, self.settings.data_dir or None)
+            self.window.load(self.translator)      # HUD labels follow the subtitle language
+        if lang == 'zh-Hant' and self.settings.data_dir:
+            # pedestrians and police only ship Simplified Chinese: convert them for display
+            self.state.convert = hud_i18n.traditional().translate
+            self.state.convert_libraries = set(LIBRARIES) - libraries_with_language(Path(self.settings.data_dir),
+                                                                                     'zh-Hant')
+        else:
+            self.state.convert, self.state.convert_libraries = None, set()
         if lang in ('zh-Hans', 'zh-Hant'):
             self.state.original_only = set()
         elif lang == 'en':
@@ -138,6 +152,9 @@ class OverlayApp:
             covered = set(self.subtitle_pack or {})
             self.state.original_only = set(LIBRARIES) - covered
         self.state.revision += 1
+
+    def _untranslated_file(self) -> Path:
+        return settings_dir() / f'hud-untranslated-{self.translator.language}.txt'
 
     # -- lifecycle ---------------------------------------------------------------------
     def save(self):
@@ -293,6 +310,7 @@ class OverlayApp:
 
     def quit(self):
         self.timer.stop()
+        self.translator.save_unknown(self._untranslated_file())
         if self._prepare_job:
             self._prepare_job.cancel()   # resumes from the verified files next time
         self.stop()

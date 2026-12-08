@@ -1,0 +1,249 @@
+source,translation
+# Lo que falte aquí se toma de translations/en/hud.csv (inglés). Ver translations/README.md.,
+刚刚,ahora
+{n}秒前,hace {n} s
+{n}分钟前,hace {n} min
+电台：,"Radio: "
+播客：,"Pódcast: "
+路人：,"Peatón: "
+调度中心,Central
+中央调度,Central
+警员,Agente
+警频,Radio policial
+空中支援,Apoyo aéreo
+暂定,Provisional
+嫌犯,Sospechoso
+嫌犯 A,Sospechoso A
+嫌犯 B,Sospechoso B
+嫌疑人,Sospechoso
+接到报案,Aviso recibido
+目视追捕,Persecución visual
+重新目视,Visual recuperado
+报告目视,Contacto visual
+恢复目视,Visual recuperado
+已恢复目视,Visual recuperado
+失去目视,Sin visual
+失去目视继续搜索,Sin visual · buscando
+失去目视 · 搜寻中,Sin visual · buscando
+疑似发现,Posible avistamiento
+搜索通报,Aviso de búsqueda
+各单位撤回,Todas las unidades se retiran
+搜寻中,Buscando
+已下达搜索指令,Búsqueda ordenada
+已下达撤回指令,Retirada ordenada
+未激活,Inactivo
+正在响应,Respondiendo
+区域警戒 · 特征已知,Alerta de zona · descripción conocida
+区域警戒 · 特征未知,Alerta de zona · descripción desconocida
+警员目视,Avistamiento de agente
+目击来电,Llamada de testigo
+监控录像,Cámaras
+来电,Llamada
+监控,Cámaras
+追踪,Rastreador
+追踪器,Rastreador
+追踪信号正常,Señal del rastreador OK
+追踪信号已丢失,Señal del rastreador perdida
+追踪信号已恢复,Señal del rastreador recuperada
+追踪信号（旧通报）,Señal del rastreador (aviso antiguo)
+信号丢失（旧通报）,Señal perdida (aviso antiguo)
+信号恢复（旧通报）,Señal recuperada (aviso antiguo)
+追踪器信号中断,Señal del rastreador perdida
+收到追踪器通报,Aviso del rastreador
+恢复追踪器通报,Rastreador recuperado
+空中移动,En el aire
+徒步,A pie
+游泳,Nadando
+未知车辆,Vehículo desconocido
+载具,Vehículo
+移动,Movimiento
+上装,Torso
+下装,Piernas
+全身,Cuerpo entero
+头部,Cabeza
+已知外貌,Aspecto conocido
+警方掌握的外观,Señas
+身份已确认,Identidad confirmada
+◈ 身份已确认,◈ Identidad confirmada
+◈ 多名嫌犯,◈ Varios sospechosos
+⑂ 嫌犯分头行动,⑂ Los sospechosos se separan
+警力部署点,Punto de despliegue
+已知位置,Ubicación conocida
+最后位置,Última ubicación
+，染料包墨迹,", tinta de paquete de tinte"
+请求追加{unit},Se pide más {unit}
+等待{unit},Esperando {unit}
+{unit}在途,{unit} en camino
+{unit}已到场,{unit} en el lugar
+{unit}返航中,{unit} regresando
+{unit}撤离中,{unit} retirándose
+{unit}已撤离,{unit} retirado
+{unit}不可用,{unit} no disponible
+{unit}部署中,{unit} desplegándose
+路障待部署,Barricada pedida
+路障已设置,Barricada colocada
+路障部署中,Desplegando barricada
+在途,En camino
+已到场,En el lugar
+撤离中,Retirándose
+已撤离,Retirado
+不可用,No disponible
+部署中,Desplegándose
+返航中,Regresando
+等待,Esperando
+请求追加,Se pide más
+染料,Tinte
+# Unidades,
+支援,Refuerzos
+增援,Refuerzos
+警力,Unidades
+地面警力,Unidades terrestres
+地面支援,Apoyo terrestre
+路障,Barricada
+战术单位,Unidad táctica
+战术支援,Apoyo táctico
+特警,SWAT
+空中单位,Helicóptero
+消防,Bomberos
+消防救援,Rescate de bomberos
+急救,Emergencias médicas
+警犬,Unidad canina
+警犬单位,Unidad canina
+国安局,Seguridad Nacional
+军方,Ejército
+军方支援,Apoyo militar
+军事支援,Apoyo militar
+军方增援,Refuerzos militares
+坦克,Tanque
+坦克支援,Apoyo de tanques
+装甲单位,Unidad blindada
+海岸警卫队,Guardia Costera
+水上单位,Unidad marítima
+水警,Policía marítima
+绳降单位,Unidad de rapel
+狙击组,Equipo de francotiradores
+狙击单位,Unidad de francotiradores
+狙击手,Francotirador
+谈判人员,Negociador
+快速响应单位,Unidad de respuesta rápida
+鉴证人员,Forenses
+兽医,Veterinario
+掩护支援,Apoyo de cobertura
+# Avisos,
+{unit} 警力,Unidad {unit}
+{unit} 车辆失能,Vehículo de {unit} inutilizado
+{unit}'s 车辆失能,Vehículo de {unit} inutilizado
+{unit} 已后撤,{unit} se ha replegado
+{n}名嫌犯,{n} sospechosos
+两名嫌犯,Dos sospechosos
+两名男性嫌犯,Dos sospechosos varones
+两名女性嫌犯,Dos sospechosas
+多名嫌犯,Varios sospechosos
+多名嫌犯已分开,Los sospechosos se han separado
+多名嫌犯可能已分开,Puede que los sospechosos se hayan separado
+嫌犯可能分开行动,Puede que los sospechosos se separen
+嫌犯已识别,Sospechoso identificado
+已识别嫌犯,Sospechoso identificado
+嫌犯已被包围,Sospechoso rodeado
+武装嫌犯,Sospechoso armado
+重武装嫌犯,Sospechoso fuertemente armado
+可能携带武器,Posiblemente armado
+确认持械,Armado confirmado
+持枪者,Tirador
+发现武器,Arma avistada
+发现枪支,Arma de fuego avistada
+警员倒地,Agente caído
+多名警员倒地,Varios agentes caídos
+警员受伤,Agente herido
+警员中弹,Agente alcanzado
+警员阵亡,Agente muerto
+警力受压制,Unidades inmovilizadas
+警力遭受火力,Unidades bajo fuego
+警力交战中,Unidades en combate
+警力接近中,Unidades acercándose
+警力后撤中,Unidades replegándose
+警力奉命后撤重整,Unidades replegándose para reagruparse
+警力奉命建立包围,Unidades estableciendo perímetro
+请求建立包围,Se pide perímetro
+建立警戒线,Establecer cordón
+请求狙击支援,Se pide apoyo de francotirador
+请求战斗机拦截,Se pide intercepción de cazas
+一架空中单位被击落,Helicóptero derribado
+空中单位奉命返航,Helicóptero vuelve a base
+空中单位返航,Helicóptero regresando
+空中单位加油中,Helicóptero repostando
+空中单位燃油不足,Helicóptero sin combustible
+警犬追捕中,Unidad canina en persecución
+警犬追踪中,Unidad canina rastreando
+路障已被突破,Barricada rota
+路障已拦停嫌犯,La barricada detuvo al sospechoso
+钉带已设置,Banda de clavos colocada
+全县搜索,Búsqueda en todo el condado
+全州搜索,Búsqueda en todo el estado
+已请求增援,Refuerzos solicitados
+已请求急救,Emergencias solicitadas
+已请求特警,SWAT solicitado
+正在追踪,Rastreando
+停止追捕指令,Orden de detener la persecución
+准许脱离追捕,Autorizado a abandonar la persecución
+命令脱离追捕,Orden de abandonar la persecución
+各单位奉命撤回,Todas las unidades a retirarse
+全体撤回指令,Retirada general
+# Direcciones,
+左转,Girando a la izquierda
+右转,Girando a la derecha
+上方,Arriba
+下方,Abajo
+# Estado del vehículo,
+仍在移动,Sigue en marcha
+已停车,Detenido
+正在减速,Frenando
+高速行驶,A gran velocidad
+高速逃离,Huyendo a gran velocidad
+车辆失控,Fuera de control
+车辆已翻覆,Volcado
+车辆已失去行驶能力,Inutilizado
+车辆受损,Dañado
+严重受损,Muy dañado
+轮胎爆裂,Rueda reventada
+驶入逆向车流,En sentido contrario
+驶离道路,Fuera de la carretera
+重度改装,Muy modificado
+# Personas,
+身上有大量血迹,Cubierto de sangre
+帮派纹身,Tatuajes de pandilla
+面部纹身,Tatuajes en la cara
+染料包墨迹,Tinta de paquete de tinte
+男子,Hombre
+女子,Mujer
+白人男性,Hombre blanco
+黑人男性,Hombre negro
+黑人女性,Mujer negra
+拉丁裔女性,Mujer latina
+西班牙裔女性,Mujer hispana
+{n}多岁的{x},{x} de unos {n} años
+身高约{x},mide unos {x}
+她身高约{x},Mide unos {x}
+嫌犯身高约{x},El sospechoso mide unos {x}
+嫌犯为{x},El sospechoso es {x}
+第一名嫌犯是{x},El primer sospechoso es {x}
+第二名嫌犯是{x},El segundo sospechoso es {x}
+# Lugares,
+{road}上的{place} 附近,"Cerca de {place}, {road}"
+{road}上的{place} 外,"Fuera de {place}, {road}"
+{road}上的{place},"{place}, {road}"
+{place} 附近,Cerca de {place}
+{place} 外,Fuera de {place}
+{place}附近,Cerca de {place}
+附近：{place},Cerca de {place}
+在{place},En {place}
+{place}后方,Detrás de {place}
+{place}内,Dentro de {place}
+军事检查站,Control militar
+军事基地,Base militar
+水中,En el agua
+树林,Bosque
+灌木丛,Arbustos
+隧道,Túnel
+高速公路,Autopista
+屋顶,Tejado

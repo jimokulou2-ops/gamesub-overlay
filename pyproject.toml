@@ -19,6 +19,7 @@ dependencies = [
     "llvmlite==0.50.0",
     "zstandard==0.25.0",
     "pyside6-essentials>=6.8",
+    "opencc-python-reimplemented==0.1.7",
 ]
 
 [dependency-groups]

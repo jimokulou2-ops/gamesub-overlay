@@ -133,19 +133,20 @@ GTA VI 里大量的对白没有官方中文字幕：收音机里的主持人和�
 
 ### 目前支持的语言
 
-| 语言 | 界面 | 字幕 |
-|---|:---:|:---:|
-| 简体中文 | ✅ | ✅ 全部 |
-| 繁體中文 | ✅ | ✅ 电台、歌曲（其余显示简体） |
-| English | ✅ | ✅ 显示游戏原文 |
-| Español | ✅ | 🚧 等待社区翻译（未翻译的句子显示英文原文） |
-| 你的语言？ | [一起来翻译](translations/README.md) | [一起来翻译](translations/README.md) |
+| 语言 | 界面 | 字幕 | 警情卡 |
+|---|:---:|:---:|:---:|
+| 简体中文 | ✅ | ✅ 全部 | ✅ |
+| 繁體中文 | ✅ | ✅ 电台、歌曲；路人、警频由简体自动转换 | ✅ 自动转换 |
+| English | ✅ | ✅ 显示游戏原文 | ✅ |
+| Español | ✅ | 🚧 等待社区翻译（未翻译的句子显示英文原文） | ✅ 固定标签；描述显示英文 |
+| 你的语言？ | [一起来翻译](translations/README.md) | [一起来翻译](translations/README.md) | [一起来翻译](translations/README.md) |
 
 ### 怎么添加一种语言
 
 翻译都是普通的 CSV 表格，用 Excel、WPS 或 LibreOffice 就能编辑，不需要会编程：
 
 1. **界面**：复制一份 `translations/<语言>/ui.csv`，填写 `translation` 列。新语言会自动出现在菜单里。
+   警情卡和字幕前缀（“电台：”“调度中心”等）在 `translations/<语言>/hud.csv`，从英文版复制一份改就行。
 2. **字幕**：用工具从你自己下载的数据库导出一张对照表（英文、中文、空白译文三列），填好后导入，
    再到游戏里选这种语言查看效果。
 3. **提交**：在 GitHub 上提交 Pull Request。CI 会自动检查格式，审核后合并。
@@ -173,6 +174,7 @@ GTA VI 里大量的对白没有官方中文字幕：收音机里的主持人和�
 | [思源黑体 Source Han Sans](https://github.com/adobe-fonts/source-han-sans)、[Roboto Condensed](https://fonts.google.com/specimen/Roboto+Condensed) | HUD 字体 | SIL OFL 1.1 |
 | [Qt](https://www.qt.io/) / [PySide6](https://doc.qt.io/qtforpython-6/) | 叠加窗口与界面 | LGPL-3.0 |
 | [CPython](https://www.python.org/)、[NumPy](https://numpy.org/)、[SciPy](https://scipy.org/)、[Numba](https://numba.pydata.org/) / llvmlite | 运行环境与信号处理 | PSF、BSD |
+| [OpenCC](https://github.com/BYVoid/OpenCC)（[opencc-python-reimplemented](https://github.com/yichen0831/opencc-python)） | 简体 → 繁体转换 | Apache-2.0 |
 | [PyAudioWPatch](https://github.com/s0d3s/PyAudioWPatch)、[python-soundfile](https://github.com/bastibe/python-soundfile)、[python-sounddevice](https://github.com/spatialaudio/python-sounddevice)、[zstandard](https://github.com/indygreg/python-zstandard)、[psutil](https://github.com/giampaolo/psutil) | 声音采集、读写与系统工具 | MIT、BSD |
 
 `upstream/` 目录里的代码原样来自上游，版权归原作者所有，同步记录见 `upstream/UPSTREAM.json`。
@@ -192,6 +194,7 @@ transparent click-through window. It does not modify, inject into or read the ga
   `GameSubOverlay.exe`. On first start it asks for the [LocalizationPlus database](https://github.com/liusihang/Veyra-LocalizationPlus/releases?q=database)
   (four ZIPs, about 2.2 GB, extracted into one folder) and prepares it automatically.
 - **Languages**: interface in Simplified/Traditional Chinese, English and Spanish. English subtitles show the original lines.
+  The police card and caption labels are translated too (English, Spanish, Traditional Chinese).
   Other subtitle languages are community-translated, see the [translation guide](translations/README.md).
 - **Performance**: radio + songs (the default) use about half a CPU core; all four libraries about 2.7 cores. No GPU is used.
 - **Credits**: the recognition engine, HUD and database come from [Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus).

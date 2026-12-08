@@ -1,0 +1,686 @@
+source,translation
+# How to read this file: see translations/README.md (HUD labels). {n} = a number; any other {name} = text that is translated too.,
+刚刚,just now
+{n}秒前,{n}s ago
+{n}分钟前,{n} min ago
+电台：,"Radio: "
+播客：,"Podcast: "
+路人：,"Pedestrian: "
+调度中心,Dispatch
+中央调度,Dispatch
+警员,Officer
+警频,Police radio
+空中支援,Air support
+暂定,Tentative
+国,A
+嫌犯,Suspect
+嫌犯 A,Suspect A
+嫌犯 B,Suspect B
+嫌疑人,Suspect
+杰森,Jason
+露西娅,Lucia
+杰森·杜瓦尔,Jason Duval
+露西娅·卡米诺斯,Lucia Caminos
+接到报案,Call received
+目视追捕,Visual pursuit
+重新目视,Visual regained
+报告目视,Visual reported
+恢复目视,Visual regained
+已恢复目视,Visual regained
+失去目视,Visual lost
+失去目视继续搜索,Visual lost · searching
+失去目视 · 搜寻中,Visual lost · searching
+疑似发现,Possible sighting
+搜索通报,Search alert
+各单位撤回,All units withdraw
+搜寻中,Searching
+已下达搜索指令,Search ordered
+已下达撤回指令,Withdrawal ordered
+未激活,Inactive
+正在响应,Responding
+区域警戒 · 特征已知,Area alert · description known
+区域警戒 · 特征未知,Area alert · description unknown
+警员目视,Officer sighting
+目击来电,Witness call
+监控录像,CCTV
+来电,Call
+监控,CCTV
+追踪,Tracker
+追踪器,Tracker
+追踪信号正常,Tracker signal OK
+追踪信号已丢失,Tracker signal lost
+追踪信号已恢复,Tracker signal restored
+追踪信号（旧通报）,Tracker signal (old report)
+信号丢失（旧通报）,Signal lost (old report)
+信号恢复（旧通报）,Signal restored (old report)
+追踪器信号中断,Tracker signal lost
+收到追踪器通报,Tracker report received
+恢复追踪器通报,Tracker report restored
+空中移动,Airborne
+徒步,On foot
+游泳,Swimming
+未知车辆,Unknown vehicle
+载具,Vehicle
+移动,Movement
+上装,Top
+下装,Bottom
+全身,Full body
+头部,Head
+已知外貌,Known appearance
+警方掌握的外观,Looks
+身份已确认,Identity confirmed
+◈ 身份已确认,◈ Identity confirmed
+◈ 多名嫌犯,◈ Multiple suspects
+⑂ 嫌犯分头行动,⑂ Suspects split up
+警力部署点,Deployment point
+已知位置,Known location
+最后位置,Last location
+，染料包墨迹,", dye pack ink"
+请求追加{unit},Requesting more {unit}
+等待{unit},Awaiting {unit}
+{unit}在途,{unit} en route
+{unit}已到场,{unit} on scene
+{unit}返航中,{unit} returning
+{unit}撤离中,{unit} pulling out
+{unit}已撤离,{unit} withdrawn
+{unit}不可用,{unit} unavailable
+{unit}部署中,{unit} deploying
+路障待部署,Roadblock due
+路障已设置,Roadblock set
+路障部署中,Roadblock deploying
+路障部署指令,Roadblock ordered
+在途,En route
+已到场,On scene
+撤离中,Pulling out
+已撤离,Withdrawn
+不可用,Unavailable
+部署中,Deploying
+返航中,Returning
+等待,Awaiting
+请求追加,Requesting more
+染料,Dye
+# Units,
+支援,Backup
+增援,Backup
+警力,Units
+地面警力,Ground units
+地面支援,Ground support
+路障,Roadblock
+战术单位,Tactical unit
+战术支援,Tactical support
+特警,SWAT
+空中单位,Air unit
+空中一号,Air One
+空中二号,Air Two
+空中三号,Air Three
+消防,Fire
+消防救援,Fire rescue
+急救,EMS
+警犬,K-9
+警犬单位,K-9 unit
+国安局,Homeland Security
+军方,Military
+军方支援,Military support
+军事支援,Military support
+军方增援,Military backup
+坦克,Tank
+坦克支援,Tank support
+装甲单位,Armored unit
+海岸警卫队,Coast Guard
+水上单位,Marine unit
+水警,Marine police
+绳降单位,Rappel unit
+狙击组,Sniper team
+狙击单位,Sniper unit
+狙击手,Sniper
+谈判人员,Negotiator
+快速响应单位,Rapid response unit
+鉴证人员,Forensics
+兽医,Vet
+兽医支援,Vet support
+掩护支援,Cover support
+unit:{unit},{unit}
+# Report labels,
+{unit} 警力,Unit {unit}
+{unit} 车辆失能,{unit} vehicle disabled
+{unit}'s 车辆失能,{unit} vehicle disabled
+{unit} 已后撤,{unit} pulled back
+{n}名嫌犯,{n} suspects
+两名嫌犯,Two suspects
+两名男性嫌犯,Two male suspects
+两名女性嫌犯,Two female suspects
+多名嫌犯,Multiple suspects
+多名疑似嫌犯,Multiple possible suspects
+多名嫌犯已分开,Suspects have split up
+多名嫌犯可能已分开,Suspects may have split up
+嫌犯可能分开行动,Suspects may split up
+可能有多名嫌犯,Possibly multiple suspects
+嫌犯及同伙,Suspect and accomplices
+可能有同伙,Possible accomplices
+嫌犯已识别,Suspect identified
+已识别嫌犯,Suspect identified
+嫌犯已被包围,Suspect surrounded
+嫌犯绕过路障,Suspect went around the roadblock
+武装嫌犯,Armed suspect
+重武装嫌犯,Heavily armed suspect
+可能携带武器,Possibly armed
+疑似持械,Possibly armed
+确认持械,Confirmed armed
+持械人员,Armed person
+多名持械人员,Multiple armed people
+持枪者,Gunman
+发现武器,Weapon spotted
+发现枪支,Gun spotted
+猛烈火力通报,Heavy fire reported
+警员倒地,Officer down
+多名警员倒地,Multiple officers down
+军方人员倒地,Military personnel down
+警员受伤,Officer injured
+多名警员受伤,Multiple officers injured
+警员可能受伤,Officer possibly injured
+警员中弹,Officer shot
+警员可能中弹,Officer possibly shot
+警员阵亡,Officer killed
+多名警员阵亡,Multiple officers killed
+警员可能阵亡,Officer possibly killed
+疑似多名警员阵亡,Multiple officers possibly killed
+多名警员伤亡,Multiple officer casualties
+警员可能伤亡,Possible officer casualties
+警员暂停追捕,Officer paused pursuit
+警力受压制,Units pinned down
+警力遭受火力,Units under fire
+警力交战中,Units engaging
+警力接近中,Units closing in
+警力接近或交战中,Units closing in or engaging
+警力受阻,Units held up
+警力后撤中,Units pulling back
+警力奉命后撤重整,Units ordered to pull back and regroup
+警力奉命重新集结,Units ordered to regroup
+警力奉命建立包围,Units ordered to set a perimeter
+警力奉命封控救援,Units ordered to secure the scene for rescue
+警力已到场，准备突入,Units on scene and ready to breach
+警力正在撞击目标,Units ramming the target
+警力转移中,Units relocating
+警力准备转移,Units preparing to relocate
+警力准备拉开距离,Units preparing to back off
+警力拉开距离,Units backing off
+附近警力准备支援,Nearby units ready to assist
+附近警力准备协助搜索,Nearby units ready to join the search
+必要时追加警力,More units if needed
+准备协助,Ready to assist
+请求建立包围,Perimeter requested
+建立警戒线,Set up a cordon
+请求封控现场,Request to secure the scene
+请求狙击支援,Sniper support requested
+命令狙击支援响应,Sniper support ordered
+狙击支援在途,Sniper support en route
+狙击单位绳降中,Sniper unit rappelling
+请求战斗机拦截,Fighter intercept requested
+战斗机拦截命令,Fighter intercept ordered
+交通管制正在拦停车辆,Traffic control stopping vehicles
+请求空管停止机场交通,ATC asked to halt airport traffic
+该单位警车瘫痪,Unit's car disabled
+该单位警车瘫痪，无法追捕,Unit's car disabled and out of the pursuit
+一辆警车已损毁,A police car was destroyed
+警车受损通报,Police car damage reported
+警车遭撞击,Police car rammed
+警车遭撞击或损毁,Police car rammed or destroyed
+多辆巡逻车无法继续执勤,Several patrol cars out of action
+一架空中单位被击落,An air unit was shot down
+空中单位奉命返航,Air unit ordered to return
+空中单位奉命停止行动,Air unit ordered to stand down
+空中单位撤离加油中,Air unit leaving to refuel
+空中单位可能即将加油,Air unit may refuel soon
+空中单位预计因天气结束飞行,Air unit expected to land due to weather
+空中单位可能因天气停飞,Air unit may be grounded by weather
+空中单位前往加油,Air unit heading to refuel
+空中单位加油中,Air unit refueling
+空中单位暂不可用,Air unit unavailable
+空中单位燃油不足,Air unit low on fuel
+空中单位返回加油,Air unit returning to refuel
+空中单位返航,Air unit returning
+空中支援请求,Air support requested
+警犬追捕中,K-9 in pursuit
+警犬追踪中,K-9 tracking
+警犬已接触嫌犯,K-9 has reached the suspect
+警犬可能发现线索,K-9 may have found a trail
+路障已被突破,Roadblock breached
+路障已拦停嫌犯,Roadblock stopped the suspect
+路障拦截未成功,Roadblock failed
+路障使目标减速,Roadblock slowed the target
+公路路障已设置,Highway roadblock set
+匝道路障已设置,Ramp roadblock set
+前方路障已设置,Roadblock set ahead
+路口路障已设置,Intersection roadblock set
+横向路障已设置,Cross-road roadblock set
+出口路障已设置,Exit roadblock set
+钉带已设置,Spike strip set
+全县搜索,County-wide search
+全州搜索,State-wide search
+已请求搜索,Search requested
+已请求增援,Backup requested
+已请求急救,EMS requested
+已请求特警,SWAT requested
+已请求国安局支援,Homeland Security requested
+已请求航空搜索,Air search requested
+正在追踪,Tracking
+停止追捕指令,Order to end pursuit
+准许脱离追捕,Cleared to break off pursuit
+命令脱离追捕,Ordered to break off pursuit
+各单位奉命撤回,All units ordered to withdraw
+全体撤回指令,All units withdraw
+增援待命指令,Backup told to stand by
+增援等待部署,Backup awaiting deployment
+急救待命,EMS on standby
+急救待命指令,EMS told to stand by
+消防救援请求,Fire rescue requested
+消防救援待命，现场安全后行动,Fire rescue on standby until the scene is safe
+要求通知急救单位,Notify EMS
+建议通知海岸警卫队,Advise notifying the Coast Guard
+创伤急救已派遣,Trauma team dispatched
+转移检查点指令,Order to move the checkpoint
+疑似被盗赛车定位信号,Possible stolen race car beacon
+支援通报,Backup notice
+警情,Incident
+通报,Report
+单个,Single
+单位,Unit
+部分,Partial
+可能,Possible
+疑似,Possible
+# Directions,
+左转,Turning left
+右转,Turning right
+左转离开,Leaving to the left
+右转离开,Leaving to the right
+左转驶离,Turning off left
+右转驶离,Turning off right
+左转驶离道路,Turning off the road to the left
+右转驶离道路,Turning off the road to the right
+左转进入,Turning left into
+右转进入,Turning right into
+左转沿路行进,Turning left along the road
+上方,Above
+下方,Below
+地面单位前方,Ahead of ground units
+地面单位后方,Behind ground units
+说话单位下方,Below the reporting unit
+接收单位下方,Below the receiving unit
+正朝警员靠近,Approaching officers
+从警员后方靠近,Approaching officers from behind
+向下移动,Moving down
+# Vehicle condition,
+仍在移动,Still moving
+持续行进,Still moving
+恢复移动,Moving again
+停止移动,Stopped moving
+已停车,Stopped
+正在停车,Stopping
+正在减速,Slowing down
+可能正在减速,Possibly slowing
+已减速，未停下,Slowed but didn't stop
+未减速,Not slowing
+未减速/未停车,Not slowing or stopping
+加速行驶,Speeding up
+高速行驶,High speed
+高速逃离,Fleeing at speed
+高速行驶/正在拉开距离,High speed · pulling away
+达到100英里/小时,Hitting 100 mph
+接近100英里/小时,Near 100 mph
+约100英里/小时,About 100 mph
+超过100英里/小时,Over 100 mph
+超过限速约100英里/小时,About 100 mph over the limit
+100英里/小时并继续加速,100 mph and accelerating
+车辆失控,Out of control
+车辆失控打转,Spinning out
+车辆已翻覆,Rolled over
+嫌犯车辆翻覆,Suspect vehicle rolled over
+车辆已失去行驶能力,Disabled
+车辆可能失去行驶能力,Possibly disabled
+车辆受损,Damaged
+车辆受损，仍在移动,Damaged but still moving
+车辆受损但仍可行驶,Damaged but drivable
+严重受损,Badly damaged
+已严重损坏,Badly damaged
+嫌犯车辆严重受损,Suspect vehicle badly damaged
+撞毁受损,Wrecked
+勉强运行,Barely running
+车辆已发生碰撞,Crashed
+与其他车辆发生碰撞,Hit another vehicle
+与多辆其他车辆发生碰撞,Hit several vehicles
+与平民车辆发生碰撞,Hit a civilian vehicle
+与多辆平民车辆发生碰撞,Hit several civilian vehicles
+撞击平民车辆,Hitting civilian vehicles
+撞击或损毁平民车辆,Hitting or wrecking civilian vehicles
+即将冲撞警方,About to ram police
+驶入逆向车流,Into oncoming traffic
+驶离道路,Off the road
+正在驶离高速公路,Leaving the highway
+已驶离高速公路,Left the highway
+异常驾驶,Erratic driving
+异常或危险驾驶,Erratic or dangerous driving
+驶入人群,Into a crowd
+驶过人群,Through a crowd
+轮胎被击中,Tire hit
+轮胎爆裂,Tire blown
+轮胎爆胎,Tire blown
+轮胎可能爆裂,Tire possibly blown
+一条轮胎爆裂,One tire blown
+又一条轮胎爆裂,Another tire blown
+多条轮胎爆裂,Several tires blown
+前轮爆裂,Front tire blown
+前轮爆胎,Front tire blown
+前轮受击,Front tire hit
+后轮爆裂,Rear tire blown
+后轮被击中,Rear tire hit
+左前轮已被击破,Front left tire shot out
+车辆被路障拦停,Stopped by a roadblock
+车辆被围堵,Boxed in
+被围堵,Boxed in
+已突破围堵,Broke through the blockade
+车辆被困,Stuck
+车辆可能被困,Possibly stuck
+受困,Stuck
+疑似受困,Possibly stuck
+正在离开载具,Getting out of the vehicle
+已离开原载具,Left the vehicle
+正在驾驶,Driving
+处于掩体中,In cover
+重度改装,Heavily modified
+疑似改装,Possibly modified
+低底盘,Lowrider
+底盘降低,Lowered
+破旧,Beat-up
+疑似装甲,Possibly armored
+装甲加固,Armored
+配备武器,Armed
+有品牌标识,Branded
+警用巡逻车,Police patrol car
+# Markings and clothing,
+身上有大量血迹,Covered in blood
+帮派纹身,Gang tattoos
+面部纹身,Face tattoos
+染料包墨迹,Dye pack ink
+面罩,Mask
+佩戴面具,Wearing a mask
+面部遮挡,Face covered
+未穿上装,Shirtless
+仅穿内衣,Underwear only
+连帽衫,Hoodie
+园丁装束,Gardener outfit
+警服,Police uniform
+鸡装,Chicken suit
+剪短牛仔短裤,Cut-off denim shorts
+剪短工装短裤,Cut-off cargo shorts
+多件叠穿上衣,Layered tops
+护甲／防弹衣,Body armor
+防弹衣／护甲,Body armor
+身体护甲（部位未明）,Body armor
+穿着背心（未明示防弹）,Wearing a vest
+穿着背心,Wearing a vest
+T恤,T-shirt
+Polo衫,polo shirt
+露脐上衣,crop top
+胸罩,bra
+雨衣,raincoat
+背心,vest
+上衣,top
+连体裤,Jumpsuit
+连体短裤,Romper
+高可视度反光背心,hi-vis vest
+条纹,striped
+条纹的,striped
+带图案的,patterned
+酸洗做旧的,acid-washed
+漂白水洗的,bleach-washed
+石洗做旧的,stone-washed
+带品牌标识的{x},Branded {x}
+太阳镜,Sunglasses
+毛茸茸装束,Furry outfit
+兽迷,Furry
+兽迷（Furry）,Furry
+兽迷相关载具（Furry vehicle）,Furry vehicle
+兽装相关车辆,Furry vehicle
+新奇造型车辆,Novelty vehicle
+带大型装饰招牌,With a big decorative sign
+剃光头发,Shaved head
+秃头,Bald
+短发,Short hair
+长发,Long hair
+肌肉发达,Muscular
+佩戴大量珠宝,Lots of jewelry
+花纹衬衫,Patterned shirt
+衬衫,Shirt
+枪支,Gun
+武器,Weapon
+电击器,Taser
+电击枪,Taser
+# People,
+男子,Man
+女子,Woman
+年轻人,Young person
+白人男性,White male
+黑人男性,Black male
+黑人女性,Black female
+拉丁裔女性,Latina female
+西班牙裔女性,Hispanic female
+高个白人男性,Tall white male
+中等体型,medium build
+中等身高,medium height
+中等身高和体型,medium height and build
+体型魁梧,Heavyset
+体型瘦小,Slight build
+高个,tall
+可能为本地人,Possibly a local
+{n}多岁的{x},{x} in their {n}s
+{n}岁出头的{x},{x} in their early {n}s
+{n}岁出头{x},{x} in their early {n}s
+约{n}英尺{m}英寸,"about {n}'{m}"""
+{n}英尺{m}英寸,"{n}'{m}"""
+{n}英尺,{n}'
+约{n}英尺,about {n}'
+略高于{n}英尺,a little over {n}'
+身高约{x},about {x} tall
+身高略高于{x},a little over {x}
+她身高约{x},She's about {x} tall
+他身高约{x},He's about {x} tall
+嫌犯身高约{x},Suspect is about {x} tall
+嫌犯为{x},Suspect is a {x}
+第一名嫌犯是{x},First suspect is a {x}
+第二名嫌犯是{x},Second suspect is a {x}
+可能重武装,Possibly heavily armed
+入室盗窃案嫌犯,Burglary suspect
+抢劫案嫌犯,Robbery suspect
+趁乱抢劫案嫌犯,Looting suspect
+危险驾驶嫌犯,Reckless driving suspect
+酒驾嫌犯,DUI suspect
+重大汽车盗窃案嫌犯,Grand theft auto suspect
+涉嫌纵火者,Arson suspect
+# Movement,
+使用降落伞,Using a parachute
+降落伞,Parachute
+空中下降,Descending
+在空中飞行,Flying
+在水中,In the water
+在车辆顶部,On top of a vehicle
+在水上/水中移动，方式未明,Moving on or in the water
+取得载具，是否乘坐未明,Got a vehicle · unclear if inside
+已取得载具，是否乘坐未明,Got a vehicle · unclear if inside
+已取得载具，未明确乘坐,Got a vehicle · unclear if inside
+摩托车,Motorcycle
+自行车,Bicycle
+航空器,Aircraft
+船只,Boat
+列车,Train
+# Places,
+{road}上的{place} 附近,"Near {place}, {road}"
+{road}上的{place} 外,"Outside {place}, {road}"
+{road}上的{place},"{place}, {road}"
+{place} 附近,Near {place}
+{place} 外,Outside {place}
+{place}附近,Near {place}
+附近：{place},Near {place}
+{place}旁小巷,Alley off {place}
+在{place},At {place}
+所指{place},{place}
+{place}后方,Behind {place}
+{place}下方,Under {place}
+{place}内部,Inside {place}
+{place}内,Inside {place}
+{place}中,In {place}
+{place}上,On {place}
+{place}掩体处,In cover at {place}
+桥梁（名称未给出）,Bridge
+内部（参照对象未明确）,Inside
+军事检查站,Military checkpoint
+军事基地,Military base
+车辆,vehicle
+汽车,car
+警车,police car
+卡车,truck
+巴士,bus
+公交车,bus
+厢式车,van
+建筑,building
+建筑物,building
+建筑结构,structure
+结构,structure
+围栏,fence
+墙,wall
+柜台,counter
+垃圾箱,dumpster
+杆子,pole
+柱子,pillar
+杆柱,pole
+转角,corner
+拐角处,Corner
+梯子,ladder
+水中,In the water
+水里,In the water
+水下,Underwater
+水域,Water
+树林,Woods
+树丛,Trees
+树木,trees
+灌木丛,Bushes
+草丛,Grass
+高草丛,Tall grass
+草地,Grass
+隧道,Tunnel
+高速公路,Highway
+公路,Road
+道路,Road
+道路外,Off-road
+道路/车流间,Between lanes
+车流,traffic
+人群,crowd
+支路,Side road
+桥下,Under a bridge
+沼泽,Swamp
+屋顶,Roof
+楼上,Upstairs
+楼下,Downstairs
+楼梯,Stairs
+电梯内,In an elevator
+高架下,Under the overpass
+车后,Behind a car
+车道,Driveway
+车道入口,Driveway entrance
+小巷,Alley
+死路,Dead end
+死胡同,Dead end
+私人住宅,Private home
+住宅院落,Residential yard
+公寓楼,Apartment building
+公寓楼群,Apartment complex
+建筑群,Buildings
+受限区域,Restricted area
+限制区域,Restricted area
+机场禁区,Airport restricted area
+机场跑道,Runway
+停车楼,Parking garage
+停车场,Parking lot
+商店,Store
+便利店,Convenience store
+购物中心,Mall
+餐厅,Restaurant
+酒吧,Bar
+银行,bank
+咖啡馆,Café
+仓库,Warehouse
+车库,Garage
+谷仓,Barn
+温室,Greenhouse
+废弃的建筑,Abandoned building
+厚云层,Thick cloud
+云层,Clouds
+后方区域,Rear area
+中央隔离带,Median
+铁轨,Railroad tracks
+码头,Dock
+沙滩,Beach
+监狱,Prison
+人口密集区,Crowded area
+高处,High ground
+郡西部,West county
+空中,In the air
+出口,Exit
+匝道,Ramp
+路口,Intersection
+前方,Ahead
+横向,Across
+# Free-form descriptions (rare),
+第三名嫌犯是{x},Third suspect is a {x}
+另一名嫌犯是{x},Another suspect is a {x}
+另有一名{x},Another {x}
+还有一名{x},Another {x}
+提醒追捕单位：目标是{x},Pursuing units: target is {x}
+再次提醒追捕单位，目标是{x},"Again, pursuing units: target is {x}"
+一名{x},{x}
+一件{x},{x}
+一套{x},{x}
+一条{x},{x}
+一副{x},{x}
+{x}的{y},{x} {y}
+年龄{x},{x}
+{n}多岁,in their {n}s
+二十多岁,in their 20s
+三十多岁,in their 30s
+四十多岁,in their 40s
+五十多岁,in their 50s
+六十多岁,in their 60s
+年事已高,elderly
+年纪较大,older
+年长,older
+中年,middle-aged
+年轻,young
+青少年,Teenager
+女性,female
+男性,male
+混血,mixed-race
+混合族裔,mixed-race
+亚裔,Asian
+黑人,Black
+白人,White
+拉丁裔,Latino
+体型中等,medium build
+体型壮实,stocky
+体型较壮硕,heavyset
+体型健壮,well built
+体格健壮,well built
+体格粗壮,burly
+体型苗条,slim
+身材苗条,slim
+体型纤瘦,slender
+体型偏瘦,thin
+高可视度背心,hi-vis vest
+石洗,stone-washed
+颜色鲜艳的,brightly colored
+带装饰招牌,With a decorative sign
+戴面具,Wearing a mask
+正在游泳,Swimming
+携带降落伞,Carrying a parachute
+砍刀,Machete
+爆炸物,Explosives
+长胡须,Long beard
+裸体男子,Naked man

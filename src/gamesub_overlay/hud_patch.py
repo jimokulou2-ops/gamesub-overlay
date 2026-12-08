@@ -1,0 +1,201 @@
+"""Build a translatable copy of the upstream HUD QML without editing upstream/.
+
+The copy lives in %LOCALAPPDATA%\\GameSubOverlay\\hud\\<hash>\\ (hash of the upstream QML and of
+PATCH_VERSION) and differs from upstream only in display code:
+
+  * PoliceChannelOverlay.qml: every `text:` binding of the status card is wrapped in
+    gsTr.t(...), except the subtitle lines (they already follow the subtitle language);
+    width reservations measured on Chinese sample text use the translated text
+  * GameSubCaption.qml: the 电台：/播客：/路人： prefixes go through gsTr.t
+  * font paths point back to upstream/hud/fonts, so the 33 MB of fonts are not copied
+
+Logic that compares Chinese values (unit === "路障" ...) is left alone. If upstream changes so
+that a rule no longer matches, the unpatched HUD is used (Chinese labels) and the reason is
+returned, instead of risking a broken overlay.
+"""
+
+import hashlib
+import os
+from pathlib import Path
+import re
+import shutil
+
+from PySide6.QtCore import QUrl
+
+from . import paths
+
+PATCH_VERSION = 2
+CJK = re.compile(r'[㐀-鿿]')
+# `text:` bindings that show subtitles, not card labels (matched on their expression).
+SUBTITLE_BINDINGS = ('ticker.', 'plate.singleLine(', 'plate.presented')
+CONTINUES = ('?', ':', '||', '&&', '+', '.', ')')
+
+
+def cache_root() -> Path:
+    base = os.environ.get('LOCALAPPDATA') or str(Path.home() / 'AppData' / 'Local')
+    return Path(base) / 'GameSubOverlay' / 'hud'
+
+
+def _balanced(text: str) -> bool:
+    depth = 0
+    quote = None
+    for ch in text:
+        if quote:
+            if ch == quote:
+                quote = None
+        elif ch in '"\'':
+            quote = ch
+        elif ch in '([{':
+            depth += 1
+        elif ch in ')]}':
+            depth -= 1
+    return depth <= 0
+
+
+def wrap_text_bindings(source: str) -> tuple[str, int]:
+    lines = source.split('\n')
+    out, i, wrapped = [], 0, 0
+    binding = re.compile(r'^(\s*)text:\s*(.*)$')
+    while i < len(lines):
+        m = binding.match(lines[i])
+        if not m:
+            out.append(lines[i])
+            i += 1
+            continue
+        indent, expr = m.groups()
+        # Collect the whole binding expression.
+        j = i
+        if expr.strip() == '{':
+            depth, j = 1, i + 1
+            while j < len(lines) and depth > 0:
+                depth += lines[j].count('{') - lines[j].count('}')
+                j += 1
+            j -= 1
+        else:
+            while j + 1 < len(lines):
+                joined = '\n'.join([expr] + [lines[k] for k in range(i + 1, j + 1)])
+                nxt = lines[j + 1].strip()
+                if not _balanced(joined) or joined.rstrip().endswith(('?', ':', '||', '&&', '+', '(', ',')) \
+                        or nxt.startswith(CONTINUES):
+                    j += 1
+                else:
+                    break
+        block = [expr] + lines[i + 1:j + 1]
+        whole = '\n'.join(block)
+        if any(marker in whole for marker in SUBTITLE_BINDINGS):
+            out.extend(lines[i:j + 1])
+        elif expr.strip() == '{':
+            out.append(f'{indent}text: gsTr.t((function() {{')
+            out.extend(lines[i + 1:j])
+            out.append(lines[j].rstrip()[:-1] + '})())')   # the closing brace of the block
+            wrapped += 1
+        else:
+            block[0] = f'{indent}text: gsTr.t({expr}'
+            block[-1] = block[-1].rstrip() + ')'
+            out.extend(block)
+            wrapped += 1
+        i = j + 1
+    return '\n'.join(out), wrapped
+
+
+# Width measurements of subtitle lines stay as they are (those lines are not translated here).
+SUBTITLE_MEASURE = re.compile(r'\bline\b|singleLine|sourceText|value\.text')
+LABEL_COLUMN = 'readonly property int labelColumnWidth: 60'
+# Labels shown in the fixed-width label column of the police card.
+COLUMN_LABELS = ('载具', '移动', '已知位置', '警力部署点')
+
+
+def wrap_measures(source: str) -> tuple[str, int]:
+    """advanceWidth(x) -> advanceWidth(gsTr.t(x)), so the card is sized for the translated text."""
+    out, pos, count = [], 0, 0
+    key = 'advanceWidth('
+    while True:
+        i = source.find(key, pos)
+        if i < 0:
+            break
+        start = i + len(key)
+        depth, j = 1, start
+        while j < len(source) and depth:
+            depth += {'(': 1, ')': -1}.get(source[j], 0)
+            j += 1
+        arg = source[start:j - 1]
+        out.append(source[pos:start])
+        if arg.startswith('gsTr.t(') or SUBTITLE_MEASURE.search(arg):
+            out.append(arg)
+        else:
+            out.append(f'gsTr.t({arg})')
+            count += 1
+        out.append(')')
+        pos = j
+    out.append(source[pos:])
+    return ''.join(out), count
+
+
+def patch_police(source: str) -> tuple[str, list[str]]:
+    problems = []
+    source, n = wrap_text_bindings(source)
+    if n < 15:
+        problems.append(f'only {n} police card text bindings found')
+    source, n = wrap_measures(source)
+    if n < 10:
+        problems.append(f'only {n} width measurements found')
+    if source.count(LABEL_COLUMN) != 1:
+        problems.append('label column width not found')
+    widths = ', '.join(f'metaMetrics.advanceWidth(gsTr.t("{label}"))' for label in COLUMN_LABELS)
+    source = source.replace(LABEL_COLUMN, 'readonly property int labelColumnWidth: '
+                            f'Math.max(60, Math.ceil(Math.max({widths})) + 8)')
+    return source, problems
+
+
+def patch_caption(source: str) -> tuple[str, list[str]]:
+    problems = []
+    for label in ('"电台："', '"播客："', '"路人："'):
+        if source.count(label) != 1:
+            problems.append(f'caption prefix {label} not found once')
+        source = source.replace(label, f'gsTr.t({label})')
+    return source, problems
+
+
+PATCHES = {'PoliceChannelOverlay.qml': patch_police, 'GameSubCaption.qml': patch_caption}
+
+
+def _fonts(source: str) -> str:
+    url = QUrl.fromLocalFile(str(paths.HUD_DIR / 'fonts')).toString()
+    return re.sub(r'(source:\s*")fonts/', lambda m: m.group(1) + url + '/', source)
+
+
+def patched_hud() -> tuple[Path | None, str]:
+    """(path of the patched Hud.qml, '') or (None, reason) when the upstream QML cannot be patched."""
+    qml_files = sorted(paths.HUD_DIR.glob('*.qml'))
+    digest = hashlib.sha1(f'v{PATCH_VERSION}|{paths.HUD_DIR}'.encode())
+    for f in qml_files:
+        digest.update(f.name.encode())
+        digest.update(f.read_bytes())
+    target = cache_root() / digest.hexdigest()[:16]
+    if (target / 'Hud.qml').is_file():
+        return target / 'Hud.qml', ''
+    problems = []
+    texts = {}
+    for f in qml_files:
+        text = f.read_text('utf-8')
+        if f.name in PATCHES:
+            text, found = PATCHES[f.name](text)
+            problems += [f'{f.name}: {p}' for p in found]
+        texts[f.name] = _fonts(text)
+    missing = set(PATCHES) - set(texts)
+    if missing:
+        problems.append('missing ' + ', '.join(sorted(missing)))
+    if problems:
+        return None, '; '.join(problems)
+    tmp = target.with_name(target.name + '.tmp')
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    for name, text in texts.items():
+        (tmp / name).write_text(text, 'utf-8')
+    if target.exists():
+        shutil.rmtree(target, ignore_errors=True)
+    tmp.replace(target)
+    for old in cache_root().iterdir():      # keep only the current version
+        if old != target and old.is_dir():
+            shutil.rmtree(old, ignore_errors=True)
+    return target / 'Hud.qml', ''

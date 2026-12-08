@@ -67,3 +67,15 @@ def installed_pack(data_dir: Path, language: str) -> dict | None:
             continue  # stale: upstream audio changed since the pack was built
         usable[library] = dict(entry, path=path)
     return usable or None
+
+
+def libraries_with_language(data_dir: Path, language: str) -> set[str]:
+    """User-facing libraries whose upstream resources ship subtitles in `language` (e.g. zh-Hant)."""
+    from .config import LIBRARY_RESOURCES
+    try:
+        doc = json.loads((Path(data_dir) / 'resources.json').read_text('utf-8'))
+    except (OSError, ValueError):
+        return set()
+    ids = {row.get('id') for row in doc.get('resources', [])
+           if isinstance(row.get('subtitles'), dict) and language in row['subtitles']}
+    return {lib for lib, rids in LIBRARY_RESOURCES.items() if ids & set(rids)}

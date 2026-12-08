@@ -19,7 +19,7 @@ WS_EX_TOOLWINDOW, WS_EX_NOACTIVATE, WS_EX_TRANSPARENT, WS_EX_LAYERED = 0x80, 0x0
 
 
 class HudWindow(QQuickView):
-    def __init__(self):
+    def __init__(self, translator=None):
         super().__init__()
         self.setFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint
                       | Qt.WindowType.Tool | Qt.WindowType.WindowTransparentForInput
@@ -29,12 +29,38 @@ class HudWindow(QQuickView):
         self.setTitle('GameSub Overlay')
         self.warnings = []
         self.engine().warnings.connect(lambda ms: self.warnings.extend(m.toString() for m in ms))
-        self.setSource(QUrl.fromLocalFile(str(paths.HUD_QML)))
+        self._styled = False
+        self.hud = None
+        self.patch_problem = ''
+        self.load(translator)
+
+    def load(self, translator=None):
+        """(Re)load the HUD. A translator other than Simplified Chinese uses the patched copy."""
+        from .hud_patch import patched_hud
+        qml = paths.HUD_QML
+        if translator is not None and translator.core.active:
+            patched, self.patch_problem = patched_hud()
+            if patched is not None:
+                qml = patched
+        self.translator = translator
+        if translator is not None:
+            self.rootContext().setContextProperty('gsTr', translator)
+        self.warnings.clear()
+        self.setSource(QUrl())
+        self.engine().clearComponentCache()
+        self.setSource(QUrl.fromLocalFile(str(qml)))
         hud = self.rootObject()
         if hud is None or hud.property('hudApiVersion') != 1:
-            raise RuntimeError('无法加载 HUD（upstream/hud/Hud.qml）：' + '; '.join(self.warnings[-3:]))
+            if qml != paths.HUD_QML:       # never lose the overlay because of our patch
+                self.patch_problem = 'patched HUD failed to load: ' + '; '.join(self.warnings[-3:])
+                self.setSource(QUrl())
+                self.engine().clearComponentCache()
+                self.setSource(QUrl.fromLocalFile(str(paths.HUD_QML)))
+                hud = self.rootObject()
+            if hud is None or hud.property('hudApiVersion') != 1:
+                raise RuntimeError('无法加载 HUD（upstream/hud/Hud.qml）：' + '; '.join(self.warnings[-3:]))
         self.hud = hud
-        self._styled = False
+        self.patched = qml != paths.HUD_QML
 
     def set_state(self, state: dict):
         self.hud.setProperty('hudState', state)
