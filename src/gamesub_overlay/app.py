@@ -13,6 +13,7 @@ from .config import LIBRARIES, Settings, any_library_enabled, settings_dir
 from .hudstate import HudState
 from .worker import Worker
 
+SHORT_NAMES = dict(radio='电台', music='歌曲', npc='路人', police='警频')
 LIBRARY_NAMES = dict(radio='电台 / 播客', music='歌曲歌词', npc='路人 NPC（较耗 CPU）', police='警用频道（较耗 CPU 和内存）')
 
 
@@ -161,6 +162,9 @@ class OverlayApp:
                     self.state.apply(event)
             if self.worker is not None:
                 status = w.status
+                on = [SHORT_NAMES[n] for n in LIBRARIES if self.settings.libraries.get(n)]
+                off = [SHORT_NAMES[n] for n in LIBRARIES if not self.settings.libraries.get(n)]
+                status += '\n已开：' + '、'.join(on) + ('；未开：' + '、'.join(off) if off else '')
                 if self.source and self.source.recording:
                     status += '（录音中）'
                 if isinstance(self.source, FileSource) and self.source.finished:
