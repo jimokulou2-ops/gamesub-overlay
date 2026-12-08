@@ -92,6 +92,9 @@ Could not open the audio device: {error},无法打开音频：{error}
 Could not start the recognition backend: {error},无法启动识别后端：{error}
 Click here to choose the window to follow.,点此选择要跟随的窗口。
 Click here to switch to it.,点此切换过去。
+Recognition: stopped,识别：已停止
+Window: whole monitor,窗口：覆盖整个显示器
+Sound: no audio device,声音：没有音频设备
 Completion (default),补全（默认）
 Precision (fewer false matches),精准（更少误报）
 (original lines),（英文原文）
@@ -115,10 +118,19 @@ Bottom right,右下
 Above the minimap,小地图上方
 Below the wanted stars,通缉星下方
 "No game sound on ""{current}"", but ""{other}"" is playing sound.",“{current}”上没有游戏声音，但“{other}”正在出声。
+Recognition: starting,识别：启动中
+Recognition: running,识别：运行中
+Window: game found,窗口：已找到游戏
+Window: no game window (covering the monitor),窗口：未找到游戏（覆盖整个显示器）
+Sound: replaying a file,声音：正在回放文件
+Subtitles: recognised,字幕：已识别到
+Subtitles: none recognised yet,字幕：还没有识别到
 Follow Windows ({language}),跟随系统（{language}）
 "(not installed, shows English)",（未安装，显示英文）
 Whole monitor,整个显示器
 Follow window: {name},跟随窗口：{name}
+Sound: {name},声音：{name}
+Sound: nothing heard from {name},声音：{name} 没有声音
 Automatic: follow the game window,自动：跟随游戏窗口
 Default output device,默认输出设备
 "{name} ({rate} Hz, {channels} ch)",{name}（{rate} Hz，{channels} 声道）

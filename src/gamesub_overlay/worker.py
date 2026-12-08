@@ -142,7 +142,7 @@ class Worker:
         s = self.settings
         cfg = dict(protocol=PROTOCOL_PCM if self._native_pcm else PROTOCOL_V1, offset_ms=s.offset_ms,
                    npc_mode='completion' if s.npc_mode == 1 else 'precision',
-                   npc_mode_revision=self.npc_mode_revision, caption_size=s.size,
+                   npc_mode_revision=self.npc_mode_revision, caption_size=max(0, min(2, s.size)),   # the backend knows 0-2; larger/smaller sizes are ours
                    caption_position=['belowOfficial', 'top', 'aboveOfficial'].index(s.position)
                    if s.position in ('belowOfficial', 'top', 'aboveOfficial') else 0)
         if self._native_pcm:

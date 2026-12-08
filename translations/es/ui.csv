@@ -92,6 +92,9 @@ Could not open the audio device: {error},No se pudo abrir el dispositivo de audi
 Could not start the recognition backend: {error},No se pudo iniciar el motor de reconocimiento: {error}
 Click here to choose the window to follow.,Haz clic aquí para elegir la ventana que seguir.
 Click here to switch to it.,Haz clic aquí para cambiar a él.
+Recognition: stopped,Reconocimiento: detenido
+Window: whole monitor,Ventana: todo el monitor
+Sound: no audio device,Sonido: sin dispositivo de audio
 Completion (default),Completar (predeterminado)
 Precision (fewer false matches),Precisión (menos falsos positivos)
 (original lines),(texto original)
@@ -115,10 +118,19 @@ Bottom right,Abajo a la derecha
 Above the minimap,Encima del minimapa
 Below the wanted stars,Debajo de las estrellas de búsqueda
 "No game sound on ""{current}"", but ""{other}"" is playing sound.","No hay sonido del juego en ""{current}"", pero ""{other}"" está reproduciendo sonido."
+Recognition: starting,Reconocimiento: iniciando
+Recognition: running,Reconocimiento: activo
+Window: game found,Ventana: juego encontrado
+Window: no game window (covering the monitor),Ventana: no se encontró el juego (todo el monitor)
+Sound: replaying a file,Sonido: reproduciendo un archivo
+Subtitles: recognised,Subtítulos: reconocidos
+Subtitles: none recognised yet,Subtítulos: aún ninguno
 Follow Windows ({language}),Igual que Windows ({language})
 "(not installed, shows English)","(no instalado, se muestra en inglés)"
 Whole monitor,Todo el monitor
 Follow window: {name},Seguir ventana: {name}
+Sound: {name},Sonido: {name}
+Sound: nothing heard from {name},Sonido: nada desde {name}
 Automatic: follow the game window,Automático: seguir la ventana del juego
 Default output device,Dispositivo de salida predeterminado
 "{name} ({rate} Hz, {channels} ch)","{name} ({rate} Hz, {channels} canales)"

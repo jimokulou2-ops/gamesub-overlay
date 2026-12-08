@@ -579,11 +579,43 @@ class OverlayApp:
             group.addAction(action)
             menu.addAction(action)
 
+    def _health_lines(self) -> list[str]:
+        """Checklist at the top of the menu: recognition, game window, sound, subtitles."""
+        ok, bad, wait = '✓', '✗', '…'
+        w, src = self.worker, self.source
+        if w is None:
+            lines = [f'{bad} ' + tr('Recognition: stopped')]
+        elif not w.ready:
+            lines = [f'{wait} ' + tr('Recognition: starting')]
+        else:
+            lines = [f'{ok} ' + tr('Recognition: running')]
+        if self.settings.target_process == MONITOR:
+            lines.append(f'{ok} ' + tr('Window: whole monitor'))
+        elif self._target_hwnd:
+            lines.append(f'{ok} ' + tr('Window: game found'))
+        else:
+            lines.append(f'{bad} ' + tr('Window: no game window (covering the monitor)'))
+        if src is None:
+            lines.append(f'{bad} ' + tr('Sound: no audio device'))
+        elif isinstance(src, LoopbackSource):
+            lines.append((f'{ok} ' if src.heard_sound else f'{bad} ')
+                         + (tr('Sound: {name}', name=src.name) if src.heard_sound
+                            else tr('Sound: nothing heard from {name}', name=src.name)))
+        else:
+            lines.append(f'{ok} ' + tr('Sound: replaying a file'))
+        if w is not None:
+            lines.append((f'{ok} ' + tr('Subtitles: recognised')) if self._got_result
+                         else (f'{wait} ' + tr('Subtitles: none recognised yet')))
+        return lines
+
     def _build_menu(self):
         m, s = self.menu, self.settings
         m.clear()
-        for line in (self.status or APP).splitlines():
+        for line in self._health_lines():
             m.addAction(QAction(line, m, enabled=False))
+        if self.worker is None:              # stopped: the reason (error, no database...) as well
+            for line in (self.status or APP).splitlines():
+                m.addAction(QAction(line, m, enabled=False))
         m.addSeparator()
 
         libs = m.addMenu(tr('Recognition libraries'))
