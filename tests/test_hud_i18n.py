@@ -67,5 +67,20 @@ def test_patched_hud_loads(app):
     translator = hud_i18n.HudTranslator('en')
     win = overlay.HudWindow(translator)
     assert win.patched and not win.patch_problem, win.warnings
-    win.load(hud_i18n.HudTranslator('zh-Hans'))
-    assert not win.patched
+    win.load(hud_i18n.HudTranslator('zh-Hans'))      # also patched: the caption style needs it
+    assert win.patched and not win.patch_problem, win.warnings
+
+
+def test_caption_style_patch_and_colours():
+    from gamesub_overlay import hud_style
+    caption, problems = hud_patch.patch_caption((paths.HUD_DIR / 'GameSubCaption.qml').read_text('utf-8'))
+    assert problems == []
+    assert 'gsStyle.primaryColor' in caption and 'gsStyle.basePx' in caption and '#FAFAFA' not in caption
+    style = hud_style.CaptionStyle()
+    assert (style.primaryColor, style.outlineColor, style.basePx) == ('#FAFAFA', '#141418', 27.0)
+    style.update('black', 3)
+    assert style.primaryColor == '#141418' and style.outlineColor == '#F2F2F2' and style.basePx == 38.0
+    style.update('#123456', -1)
+    assert style.primaryColor == '#123456' and style.basePx == 20.0
+    style.update('not a colour', 99)
+    assert style.primaryColor == '#FAFAFA' and style.basePx == 27.0

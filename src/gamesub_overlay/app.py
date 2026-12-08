@@ -9,7 +9,7 @@ import time
 from PySide6.QtCore import QTimer, QUrl
 from PySide6.QtGui import (QAction, QActionGroup, QColor, QCursor, QDesktopServices, QFont, QGuiApplication,
                            QIcon, QPainter, QPixmap)
-from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox, QSystemTrayIcon
+from PySide6.QtWidgets import QApplication, QColorDialog, QFileDialog, QMenu, QMessageBox, QSystemTrayIcon
 
 from . import __version__, demo, i18n, overlay, paths
 from .capture import FileSource, LoopbackSource, SOUND_THRESHOLD, list_loopback_devices, probe_devices
@@ -17,7 +17,7 @@ from .config import LIBRARIES, MONITOR, Settings, any_library_enabled, settings_
 from .hudstate import HudState, load_custom_layout
 from .i18n import tr
 from .languagepacks import installed_pack, libraries_with_language
-from . import hud_i18n
+from . import hud_i18n, hud_style
 from . import database, subpack, updates
 from .worker import Worker
 
@@ -70,7 +70,8 @@ class OverlayApp:
         i18n.install_qt_translations(app)
         self.state = HudState(settings)
         self.translator = hud_i18n.HudTranslator(self.subtitle_language, settings.data_dir or None)
-        self.window = overlay.HudWindow(self.translator)
+        self.caption_style = hud_style.CaptionStyle(settings.caption_color, settings.size)
+        self.window = overlay.HudWindow(self.translator, self.caption_style)
         self._pushed_revision = -1
         self._last_police_push = 0
         self._target_hwnd = None
@@ -490,7 +491,14 @@ class OverlayApp:
         for k, v in values.items():
             setattr(self.settings, k, v)
         self.save()
+        self.caption_style.update(self.settings.caption_color, self.settings.size)   # live, no reload
         self.state.revision += 1
+
+    def choose_caption_color(self):
+        current = hud_style.resolve(self.settings.caption_color)
+        color = QColorDialog.getColor(current, None, tr('Subtitle colour'))
+        if color.isValid():
+            self.set_display(caption_color=color.name())
 
     def set_ui_language(self, code: str):
         self.settings.ui_language = code
@@ -606,8 +614,18 @@ class OverlayApp:
                                                      (1, tr('Original only'))],
                           s.display_mode, lambda v: self.set_display(display_mode=v),
                           enabled=not self.state.force_original)
-        self._radio_group(disp.addMenu(tr('Size')), [(0, tr('Small')), (1, tr('Medium')), (2, tr('Large'))], s.size,
+        self._radio_group(disp.addMenu(tr('Size')), [(-1, tr('Extra small')), (0, tr('Small')), (1, tr('Medium')),
+                                                     (2, tr('Large')), (3, tr('Extra large'))], s.size,
                           lambda v: self.set_display(size=v))
+        colors = disp.addMenu(tr('Subtitle colour'))
+        presets = [('', tr('White (default)')), ('black', tr('Black')), ('pink', tr('Pink')),
+                   ('blue', tr('Blue')), ('yellow', tr('Yellow'))]
+        custom = s.caption_color not in dict(presets)
+        self._radio_group(colors, presets + ([(s.caption_color, tr('Custom ({color})').format(color=s.caption_color))]
+                                             if custom else []),
+                          s.caption_color, lambda v: self.set_display(caption_color=v))
+        colors.addSeparator()
+        colors.addAction(QAction(tr('Custom colour…'), colors, triggered=self.choose_caption_color))
         self._radio_group(disp.addMenu(tr('Dialogue position')),
                           [('belowOfficial', tr('Bottom')), ('aboveOfficial', tr('Above the bottom')),
                            ('top', tr('Top'))], s.position, lambda v: self.set_display(position=v))

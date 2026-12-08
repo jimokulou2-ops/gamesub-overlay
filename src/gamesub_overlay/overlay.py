@@ -19,7 +19,7 @@ WS_EX_TOOLWINDOW, WS_EX_NOACTIVATE, WS_EX_TRANSPARENT, WS_EX_LAYERED = 0x80, 0x0
 
 
 class HudWindow(QQuickView):
-    def __init__(self, translator=None):
+    def __init__(self, translator=None, style=None):
         super().__init__()
         self.setFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint
                       | Qt.WindowType.Tool | Qt.WindowType.WindowTransparentForInput
@@ -32,19 +32,26 @@ class HudWindow(QQuickView):
         self._styled = False
         self.hud = None
         self.patch_problem = ''
+        self.style = style
         self.load(translator)
 
     def load(self, translator=None):
-        """(Re)load the HUD. A translator other than Simplified Chinese uses the patched copy."""
+        """(Re)load the HUD: the patched copy (labels via gsTr, caption style via gsStyle), or the
+        original upstream QML if it cannot be patched."""
+        from .hud_i18n import HudTranslator
         from .hud_patch import patched_hud
+        from .hud_style import CaptionStyle
+        if translator is None:
+            translator = HudTranslator('zh-Hans')       # no translation: labels stay as they are
+        if self.style is None:
+            self.style = CaptionStyle()
         qml = paths.HUD_QML
-        if translator is not None and translator.core.active:
-            patched, self.patch_problem = patched_hud()
-            if patched is not None:
-                qml = patched
+        patched, self.patch_problem = patched_hud()
+        if patched is not None:
+            qml = patched
         self.translator = translator
-        if translator is not None:
-            self.rootContext().setContextProperty('gsTr', translator)
+        self.rootContext().setContextProperty('gsTr', translator)
+        self.rootContext().setContextProperty('gsStyle', self.style)
         self.warnings.clear()
         self.setSource(QUrl())
         self.engine().clearComponentCache()

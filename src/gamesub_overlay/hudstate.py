@@ -230,7 +230,7 @@ class HudState:
             musicSize=s.music_size,
             musicPosition=s.music_position,
             displayMode=s.display_mode,
-            size=s.size,
+            size=max(0, min(2, s.size)),   # the caption size itself comes from gsStyle (hud_style.py)
             # Upstream moves *bilingual* dialogue from "belowOfficial" up above the game's own subtitle
             # area. Our "Bottom" means the bottom in every mode: any other name gives the same lower
             # band without that move (GameSubCaption/PoliceChannelOverlay only test "top"/"aboveOfficial").

@@ -24,6 +24,7 @@ Preparing the database…,正在準備資料庫…
 Preparing the database for first use. This takes a few minutes; subtitles start by themselves when it is done.,正在首次準備資料庫，需要幾分鐘；完成後會自動開始顯示字幕。
 Loading subtitle resources…,正在載入字幕資源…
 On: {names},已開：{names}
+Subtitle colour,字幕顏色
 Choose the GameSub database folder,選擇 GameSub 資料庫資料夾
 Choose a HUD layout file,選擇 HUD 版面檔案
 Recognition libraries,辨識庫
@@ -69,6 +70,12 @@ The layout file is not valid; the built-in layout is used.,版面檔案無效，
 Same as interface ({language}),跟隨介面（{language}）
 Text,文字
 Size,字級
+White (default),白色（預設）
+Black,黑色
+Pink,粉紅色
+Blue,藍色
+Yellow,黃色
+Custom colour…,自訂顏色…
 Dialogue position,對白位置
 Lyrics position,歌詞位置
 Police status card,警情卡
@@ -91,9 +98,11 @@ Precision (fewer false matches),精準（較少誤報）
 Translation first,譯文優先
 Bilingual,雙語
 Original only,僅原文
+Extra small,特小
 Small,小
 Medium,中
 Large,大
+Extra large,特大
 Bottom,底部
 Above the bottom,底部偏上
 Top,頂部
@@ -113,6 +122,7 @@ Follow window: {name},跟隨視窗：{name}
 Automatic: follow the game window,自動：跟隨遊戲視窗
 Default output device,預設輸出裝置
 "{name} ({rate} Hz, {channels} ch)",{name}（{rate} Hz，{channels} 聲道）
+Custom ({color}),自訂（{color}）
 Could not read data from the recognition process,無法讀取辨識程序傳回的資料
 The recognition process exited ({code}),辨識程序結束（{code}）
 Subtitles: {detail},字幕：{detail}

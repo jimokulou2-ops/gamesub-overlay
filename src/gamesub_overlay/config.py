@@ -47,7 +47,8 @@ class Settings:
     fit_16x9: bool = True        # keep the HUD inside the centred 16:9 game picture
     # HUD appearance (same meanings and value ranges as Veyra's GameSub preferences)
     display_mode: int = 0        # 0 Chinese first, 1 original only, 2 bilingual
-    size: int = 1                # 0 small, 1 medium, 2 large
+    size: int = 1                # -1 extra small, 0 small, 1 medium, 2 large, 3 extra large
+    caption_color: str = ''      # '' white, black/pink/blue/yellow or #RRGGBB
     position: str = 'belowOfficial'  # belowOfficial | top | aboveOfficial
     music_position: str = 'right'    # right | left | top | bottom
     music_size: int = 1

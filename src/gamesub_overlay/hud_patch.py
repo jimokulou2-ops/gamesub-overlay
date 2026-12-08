@@ -24,7 +24,7 @@ from PySide6.QtCore import QUrl
 
 from . import paths
 
-PATCH_VERSION = 2
+PATCH_VERSION = 4
 CJK = re.compile(r'[㐀-鿿]')
 # `text:` bindings that show subtitles, not card labels (matched on their expression).
 SUBTITLE_BINDINGS = ('ticker.', 'plate.singleLine(', 'plate.presented')
@@ -147,8 +147,26 @@ def patch_police(source: str) -> tuple[str, list[str]]:
     return source, problems
 
 
+# Caption style (hud_style.CaptionStyle, context property gsStyle): text colours and size table.
+CAPTION_STYLE = (
+    ('color: "#FAFAFA"', 'color: gsStyle.primaryColor', 1),
+    ('color: "#E5E5E5"', 'color: gsStyle.secondaryColor', 1),
+    ('styleColor: "#141418"', 'styleColor: gsStyle.outlineColor', 2),
+    ('[24,27,32][Math.max(0,Math.min(2,sizePreset))]', 'gsStyle.basePx', 1),
+    # The bottom band starts at a fixed 87.2% of the picture, which squeezes bilingual or larger
+    # text. Let it grow upwards to fit the chosen size (the text stays anchored to the bottom).
+    ('r.y+r.height*.872',
+     'Math.min(r.y+r.height*.872, bottom-(9+(2+(secondary.length > 0 ? .8 : 0))*lineRatio'
+     '*gsStyle.basePx*Math.min(r.width/1920,r.height/1080)))', 1),
+)
+
+
 def patch_caption(source: str) -> tuple[str, list[str]]:
     problems = []
+    for old, new, count in CAPTION_STYLE:
+        if source.count(old) != count:
+            problems.append(f'caption style {old!r} found {source.count(old)} times, expected {count}')
+        source = source.replace(old, new)
     for label in ('"电台："', '"播客："', '"路人："'):
         if source.count(label) != 1:
             problems.append(f'caption prefix {label} not found once')

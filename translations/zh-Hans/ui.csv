@@ -24,6 +24,7 @@ Preparing the database…,正在准备数据库…
 Preparing the database for first use. This takes a few minutes; subtitles start by themselves when it is done.,正在首次准备数据库，需要几分钟；完成后会自动开始显示字幕。
 Loading subtitle resources…,正在加载字幕资源…
 On: {names},已开：{names}
+Subtitle colour,字幕颜色
 Choose the GameSub database folder,选择 GameSub 数据库目录
 Choose a HUD layout file,选择 HUD 布局文件
 Recognition libraries,识别库
@@ -69,6 +70,12 @@ The layout file is not valid; the built-in layout is used.,布局文件无效，
 Same as interface ({language}),跟随界面（{language}）
 Text,文字
 Size,字号
+White (default),白色（默认）
+Black,黑色
+Pink,粉色
+Blue,蓝色
+Yellow,黄色
+Custom colour…,自定义颜色…
 Dialogue position,对白位置
 Lyrics position,歌词位置
 Police status card,警情卡
@@ -91,9 +98,11 @@ Precision (fewer false matches),精准（更少误报）
 Translation first,译文优先
 Bilingual,双语
 Original only,仅原文
+Extra small,特小
 Small,小
 Medium,中
 Large,大
+Extra large,特大
 Bottom,底部
 Above the bottom,底部偏上
 Top,顶部
@@ -113,6 +122,7 @@ Follow window: {name},跟随窗口：{name}
 Automatic: follow the game window,自动：跟随游戏窗口
 Default output device,默认输出设备
 "{name} ({rate} Hz, {channels} ch)",{name}（{rate} Hz，{channels} 声道）
+Custom ({color}),自定义（{color}）
 Could not read data from the recognition process,无法读取识别进程返回的数据
 The recognition process exited ({code}),识别进程退出（{code}）
 Subtitles: {detail},字幕：{detail}

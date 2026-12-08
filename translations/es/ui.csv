@@ -24,6 +24,7 @@ Preparing the database…,Preparando la base de datos…
 Preparing the database for first use. This takes a few minutes; subtitles start by themselves when it is done.,Preparando la base de datos por primera vez. Tarda unos minutos; los subtítulos empezarán solos al terminar.
 Loading subtitle resources…,Cargando recursos de subtítulos…
 On: {names},Activado: {names}
+Subtitle colour,Color de los subtítulos
 Choose the GameSub database folder,Elegir la carpeta de la base de datos GameSub
 Choose a HUD layout file,Elegir un archivo de diseño del HUD
 Recognition libraries,Bibliotecas de reconocimiento
@@ -69,6 +70,12 @@ The layout file is not valid; the built-in layout is used.,El archivo de diseño
 Same as interface ({language}),Igual que la interfaz ({language})
 Text,Texto
 Size,Tamaño
+White (default),Blanco (predeterminado)
+Black,Negro
+Pink,Rosa
+Blue,Azul
+Yellow,Amarillo
+Custom colour…,Color personalizado…
 Dialogue position,Posición del diálogo
 Lyrics position,Posición de las letras
 Police status card,Tarjeta de estado policial
@@ -91,9 +98,11 @@ Precision (fewer false matches),Precisión (menos falsos positivos)
 Translation first,Traducción primero
 Bilingual,Bilingüe
 Original only,Solo original
+Extra small,Muy pequeño
 Small,Pequeño
 Medium,Mediano
 Large,Grande
+Extra large,Muy grande
 Bottom,Abajo
 Above the bottom,Sobre la parte inferior
 Top,Arriba
@@ -113,6 +122,7 @@ Follow window: {name},Seguir ventana: {name}
 Automatic: follow the game window,Automático: seguir la ventana del juego
 Default output device,Dispositivo de salida predeterminado
 "{name} ({rate} Hz, {channels} ch)","{name} ({rate} Hz, {channels} canales)"
+Custom ({color}),Personalizado ({color})
 Could not read data from the recognition process,No se pudieron leer los datos del proceso de reconocimiento
 The recognition process exited ({code}),El proceso de reconocimiento terminó ({code})
 Subtitles: {detail},Subtítulos: {detail}
